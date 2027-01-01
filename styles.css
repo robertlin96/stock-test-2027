@@ -76,16 +76,20 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  mix-blend-mode: screen;
-  transition: opacity 0.35s ease;
+  display: block;
 }
 
 .figma-bg-vignette {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 55%),
-    linear-gradient(180deg, rgba(5, 10, 24, 0.18) 0%, rgba(5, 10, 24, 0.42) 65%, rgba(5, 10, 24, 0.72) 100%);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.04) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(5, 10, 24, 0.18) 0%, rgba(5, 10, 24, 0.34) 65%, rgba(5, 10, 24, 0.56) 100%);
+}
+
+.select-sm {
+  padding: 6px 10px;
+  font-size: 0.82rem;
 }
 
 .container {

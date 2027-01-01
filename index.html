@@ -26,7 +26,13 @@
       </div>
       <div class="meta-bar">
         <span class="meta-chip" id="marketDateChip">資料日期：載入中...</span>
-        <button class="btn btn-ghost btn-sm" id="toggleMotionBgBtn" type="button" aria-pressed="true" title="切換 Figma 動態發光波浪背景">✨ 動態極光：開</button>
+        <select class="select select-sm" id="bgPresetSelect" aria-label="3D流體漸層風格" title="切換 Figma Moving gradient 3D 流體風格">
+          <option value="ocean">🐢 深海極光 3D</option>
+          <option value="figmaNeon">🌈 Figma 原版流體</option>
+          <option value="iridescent">💎 幻彩玻璃 3D</option>
+          <option value="bullGold">🪙 黑金多頭 3D</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="toggleMotionBgBtn" type="button" aria-pressed="true" title="切換 3D 流體漸層流動">🌊 3D流動：開</button>
         <button class="btn btn-primary btn-sm" id="quickAddPosBtn">➕ 登錄我的買進</button>
       </div>
     </div>
