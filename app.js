@@ -4,13 +4,14 @@ import {
   signInWithGoogle,
   signOutGoogle,
   pushCloudPortfolio,
-} from "./firebase-sync.js?v=20270101e";
+} from "./firebase-sync.js?v=20270101f";
 
 (() => {
   "use strict";
 
   const STORAGE_KEYS = {
     positions: "stockTest2027_positions_v1",
+    watchlist: "stockTest2027_watchlist_v1",
     closed: "stockTest2027_closed_v1",
     settings: "stockTest2027_settings_v1",
   };
@@ -24,6 +25,7 @@ import {
     sector: "all",
     sort: "signal",
     positions: [],
+    watchlist: [],
     closed: [],
     settings: { capital: 1000000, riskPct: 1.0 },
     user: null,
@@ -147,11 +149,16 @@ import {
   // ---------- Persistence ----------
   function readGuestStorage() {
     let positions = [];
+    let watchlist = [];
     let closed = [];
     let settings = { capital: 1000000, riskPct: 1.0 };
     try {
       const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.positions) || "[]");
       if (Array.isArray(p)) positions = p;
+    } catch (_) {}
+    try {
+      const w = JSON.parse(localStorage.getItem(STORAGE_KEYS.watchlist) || "[]");
+      if (Array.isArray(w)) watchlist = w;
     } catch (_) {}
     try {
       const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.closed) || "[]");
@@ -161,12 +168,13 @@ import {
       const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || "null");
       if (s && s.capital > 0) settings = { capital: Number(s.capital), riskPct: Number(s.riskPct || 1) };
     } catch (_) {}
-    return { positions, closed, settings };
+    return { positions, watchlist, closed, settings };
   }
 
   function loadLocalState() {
     const guest = readGuestStorage();
     state.positions = guest.positions;
+    state.watchlist = guest.watchlist;
     state.closed = guest.closed;
     state.settings = guest.settings;
   }
@@ -177,6 +185,7 @@ import {
         state.user.uid,
         {
           positions: state.positions,
+          watchlist: state.watchlist,
           closed: state.closed,
           settings: state.settings,
         },
@@ -188,6 +197,7 @@ import {
       return;
     }
     localStorage.setItem(STORAGE_KEYS.positions, JSON.stringify(state.positions));
+    localStorage.setItem(STORAGE_KEYS.watchlist, JSON.stringify(state.watchlist));
     localStorage.setItem(STORAGE_KEYS.closed, JSON.stringify(state.closed));
     localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
   }
@@ -581,7 +591,154 @@ import {
         .join("");
     }
 
+    renderWatchlist();
     renderClosedTrades();
+  }
+
+  function addToWatchlist(code, resetIfExists = false) {
+    const stock = state.stockMap.get(code);
+    if (!stock) return;
+    const existingIdx = state.watchlist.findIndex((w) => w.code === code);
+    if (existingIdx >= 0 && !resetIfExists) {
+      const ex = state.watchlist[existingIdx];
+      showToast(`${stock.code} ${stock.name} 已在持續追蹤區（基準日 ${ex.addedDate}・基準價 ${fmtPrice(ex.basePrice)}）`, "info");
+      updateDetailWatchBtn(code);
+      return;
+    }
+
+    const entry = {
+      id: existingIdx >= 0 ? state.watchlist[existingIdx].id : "watch-" + Date.now(),
+      code: stock.code,
+      name: stock.name,
+      basePrice: stock.close,
+      addedDate: stock.date,
+      addedAt: new Date().toISOString().slice(0, 10),
+    };
+
+    if (existingIdx >= 0) {
+      state.watchlist[existingIdx] = entry;
+      showToast(`已重設 ${stock.code} ${stock.name} 比較基準為 ${stock.date} 收盤價 ${fmtPrice(stock.close)}`, "success");
+    } else {
+      state.watchlist.unshift(entry);
+      showToast(`已將 ${stock.code} ${stock.name} 加入持續追蹤區（基準價 ${fmtPrice(stock.close)}）！`, "success");
+    }
+
+    saveLocalState();
+    renderWatchlist();
+    updateDetailWatchBtn(code);
+  }
+
+  function updateDetailWatchBtn(code) {
+    const btn = $("#detailWatchBtn");
+    if (!btn) return;
+    const existing = state.watchlist.find((w) => w.code === code);
+    if (existing) {
+      btn.textContent = "✅ 已在持續追蹤（前往查看）";
+      btn.classList.add("is-watched");
+    } else {
+      btn.textContent = "👀 加入持續追蹤（今日基準）";
+      btn.classList.remove("is-watched");
+    }
+  }
+
+  function renderWatchlist() {
+    const badge = $("#watchlistCountBadge");
+    if (badge) badge.textContent = String(state.watchlist.length);
+    const grid = $("#watchlistGrid");
+    if (!grid) return;
+
+    if (state.watchlist.length === 0) {
+      grid.innerHTML = `
+        <div class="watch-empty">
+          目前還沒有持續追蹤的個股。你可以點開任一股票的「📊 圖表」按右下角 <strong>「👀 加入持續追蹤」</strong>，或從右上方選單直接加入，系統就會以當天收盤價為基準每天自動比較漲跌！
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = state.watchlist
+      .map((item) => {
+        const stock = state.stockMap.get(item.code);
+        const basePrice = Number(item.basePrice || 0);
+        const latestPrice = stock ? stock.close : basePrice;
+        const latestDate = stock ? stock.date : item.addedDate;
+        const diff = latestPrice - basePrice;
+        const diffPct = basePrice > 0 ? (diff / basePrice) * 100 : 0;
+        const cls = changeClass(diff);
+
+        // Daily comparison history from addedDate onward
+        const sinceBars = (stock?.history || []).filter((b) => b[0] >= item.addedDate);
+        const trackedDays = Math.max(1, sinceBars.length);
+        const dailyChipsHtml = (sinceBars.length > 0 ? sinceBars.slice(-10) : [[item.addedDate, 0, 0, 0, basePrice]])
+          .map((b) => {
+            const dClose = Number(b[4]);
+            const dPct = basePrice > 0 ? ((dClose - basePrice) / basePrice) * 100 : 0;
+            return `
+              <div class="daily-chip">
+                <span class="daily-date">${escapeHtml(b[0].slice(5))}</span>
+                <span class="daily-price">${fmtPrice(dClose)}</span>
+                <span class="daily-pct ${changeClass(dClose - basePrice)}">${fmtPct(dPct)}</span>
+              </div>
+            `;
+          })
+          .join("");
+
+        const dist20 = stock
+          ? stock.distToHigh20Pct >= 0
+            ? `已突破20日高 (${fmtPct(stock.distToHigh20Pct)})`
+            : `距20日高 ${fmtPct(stock.distToHigh20Pct, false)}`
+          : "--";
+
+        return `
+          <article class="watch-card">
+            <div class="watch-top">
+              <div>
+                <div class="watch-title">
+                  <span>${escapeHtml(item.code)} ${escapeHtml(stock?.name || item.name)}</span>
+                  ${stock ? `<span class="grade-badge grade-${stock.backtest.grade}" style="width:22px;height:22px;font-size:0.75rem;margin-right:0;">${stock.backtest.grade}</span>` : ""}
+                </div>
+                <div class="pos-sub">
+                  追蹤第 ${trackedDays} 個交易日・${stock ? escapeHtml(stock.signalLabel) : "觀察中"}・${dist20}
+                </div>
+              </div>
+              <div class="watch-change-pill ${cls}">
+                <div class="watch-change-pct">${fmtPct(diffPct)}</div>
+                <div class="watch-change-amt">${diff >= 0 ? "+" : ""}${fmtPrice(diff)}</div>
+              </div>
+            </div>
+
+            <div class="watch-compare-bar">
+              <div class="watch-col">
+                <span class="pos-stat-label">放入日基準（${escapeHtml(item.addedDate)}）</span>
+                <strong>${fmtPrice(basePrice)}</strong>
+              </div>
+              <div class="watch-arrow" aria-hidden="true">→</div>
+              <div class="watch-col">
+                <span class="pos-stat-label">最新收盤（${escapeHtml(latestDate)}）</span>
+                <strong class="${cls}">${fmtPrice(latestPrice)}</strong>
+              </div>
+              <div class="watch-col">
+                <span class="pos-stat-label">20日高 / 10日低</span>
+                <strong>${stock ? `${fmtPrice(stock.high20)} / ${fmtPrice(stock.low10)}` : "--"}</strong>
+              </div>
+            </div>
+
+            <div class="daily-strip-wrap">
+              <div class="daily-strip-label">📅 每日收盤 vs. 基準價（${fmtPrice(basePrice)}）：</div>
+              <div class="daily-strip">${dailyChipsHtml}</div>
+            </div>
+
+            <div class="pos-card-actions">
+              <button class="btn btn-primary btn-sm" data-watch-buy="${escapeHtml(item.code)}" type="button">➕ 買進轉持倉</button>
+              <button class="btn btn-ghost btn-sm" data-watch-detail="${escapeHtml(item.code)}" type="button">📊 看圖</button>
+              <a class="btn btn-yahoo btn-sm" href="${yahooQuoteUrl(item.code)}" target="_blank" rel="noopener noreferrer">Yahoo ↗</a>
+              <button class="btn btn-ghost btn-sm" data-watch-reset="${escapeHtml(item.code)}" type="button" title="將比較基準重設為今日最新收盤價">🔄 重設基準</button>
+              <button class="btn btn-ghost btn-sm" data-watch-delete="${escapeHtml(item.id)}" type="button" style="margin-left:auto;">🗑️ 移除</button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
   }
 
   function renderClosedTrades() {
@@ -628,6 +785,8 @@ import {
       .join("");
     $("#calcStockSelect").innerHTML = options;
     $("#posStockSelect").innerHTML = options;
+    const watchSel = $("#watchlistQuickSelect");
+    if (watchSel) watchSel.innerHTML = options;
   }
 
   function syncCalcFromStock(code) {
@@ -728,6 +887,7 @@ import {
       `收盤 ${fmtPrice(stock.close)}（${stock.change >= 0 ? "+" : ""}${fmtPrice(stock.change)} / ${fmtPct(stock.changePct)}）｜資料日 ${stock.date}｜${stock.signalLabel}`;
     const detailYahoo = $("#detailYahooLink");
     if (detailYahoo) detailYahoo.href = yahooQuoteUrl(stock);
+    updateDetailWatchBtn(code);
 
     const bt = stock.backtest;
     $("#detailMetrics").innerHTML = `
@@ -1207,7 +1367,18 @@ import {
     // Export / Import portfolio
     $("#exportPortfolioBtn").addEventListener("click", () => {
       const blob = new Blob(
-        [JSON.stringify({ positions: state.positions, closed: state.closed, settings: state.settings }, null, 2)],
+        [
+          JSON.stringify(
+            {
+              positions: state.positions,
+              watchlist: state.watchlist,
+              closed: state.closed,
+              settings: state.settings,
+            },
+            null,
+            2
+          ),
+        ],
         { type: "application/json" }
       );
       const a = document.createElement("a");
@@ -1224,18 +1395,50 @@ import {
         try {
           const parsed = JSON.parse(String(reader.result));
           if (Array.isArray(parsed.positions)) state.positions = parsed.positions;
+          if (Array.isArray(parsed.watchlist)) state.watchlist = parsed.watchlist;
           if (Array.isArray(parsed.closed)) state.closed = parsed.closed;
           if (parsed.settings?.capital) state.settings = parsed.settings;
           saveLocalState();
           renderKPIs();
           renderPortfolio();
-          alert("已成功匯入持倉備份！");
+          alert("已成功匯入持倉與持續追蹤備份！");
         } catch (_) {
           alert("匯入失敗：檔案格式不正確。");
         }
       };
       reader.readAsText(file);
       e.target.value = "";
+    });
+
+    // Continuous Watchlist actions
+    $("#watchlistQuickAddBtn")?.addEventListener("click", () => {
+      const code = $("#watchlistQuickSelect")?.value;
+      if (code) addToWatchlist(code, false);
+    });
+    $("#watchlistGrid")?.addEventListener("click", (e) => {
+      const buyBtn = e.target.closest("[data-watch-buy]");
+      if (buyBtn) return openAddPosModal(buyBtn.dataset.watchBuy);
+
+      const detailBtn = e.target.closest("[data-watch-detail]");
+      if (detailBtn) return openDetailModal(detailBtn.dataset.watchDetail);
+
+      const resetBtn = e.target.closest("[data-watch-reset]");
+      if (resetBtn) {
+        const code = resetBtn.dataset.watchReset;
+        if (confirm(`要把 ${code} 的比較基準重設為最新收盤價嗎？`)) {
+          addToWatchlist(code, true);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-watch-delete]");
+      if (delBtn) {
+        state.watchlist = state.watchlist.filter((w) => w.id !== delBtn.dataset.watchDelete);
+        saveLocalState();
+        renderWatchlist();
+        if (state.activeDetailCode) updateDetailWatchBtn(state.activeDetailCode);
+        showToast("已從持續追蹤區移除。", "info");
+      }
     });
 
     $("#clearClosedBtn").addEventListener("click", () => {
@@ -1271,6 +1474,18 @@ import {
       const code = state.activeDetailCode;
       closeModal("detailModal");
       openAddPosModal(code);
+    });
+    $("#detailWatchBtn")?.addEventListener("click", () => {
+      const code = state.activeDetailCode;
+      if (!code) return;
+      const already = state.watchlist.some((w) => w.code === code);
+      if (already) {
+        closeModal("detailModal");
+        switchTab("portfolio");
+        $("#watchlistSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        addToWatchlist(code, false);
+      }
     });
 
     // Canvas hover interaction
@@ -1563,6 +1778,7 @@ import {
       },
       onCloudSnapshot: (cloud) => {
         state.positions = cloud.positions || [];
+        state.watchlist = cloud.watchlist || [];
         state.closed = cloud.closed || [];
         state.settings = cloud.settings || { capital: 1000000, riskPct: 1.0 };
         state.cloudReady = true;

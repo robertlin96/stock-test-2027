@@ -1331,6 +1331,215 @@ body {
   line-height: 1.4;
 }
 
+/* Continuous Watchlist Section */
+.btn-watch {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.82), rgba(14, 165, 233, 0.78));
+  color: #ffffff;
+  border: 1px solid rgba(110, 231, 183, 0.65);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.btn-watch:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+
+.btn-watch.is-watched {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #d1fae5;
+  box-shadow: none;
+}
+
+.watchlist-section {
+  margin-top: 26px;
+  background: var(--bg-card);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  border-radius: var(--radius);
+  padding: 20px;
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: var(--glass-shadow);
+}
+
+.watchlist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.watchlist-header h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.watchlist-add-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.watchlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 14px;
+}
+
+.watch-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 28px 16px;
+  border-radius: 12px;
+  border: 1px dashed rgba(125, 211, 252, 0.28);
+  color: var(--muted);
+  font-size: 0.9rem;
+  background: rgba(11, 17, 32, 0.35);
+}
+
+.watch-card {
+  background: rgba(11, 20, 40, 0.62);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.15s ease;
+}
+
+.watch-card:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+.watch-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.watch-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.watch-change-pill {
+  text-align: right;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(15, 27, 52, 0.8);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.watch-change-pill.up {
+  background: var(--tw-up-bg);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.watch-change-pill.down {
+  background: var(--tw-down-bg);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.watch-change-pct {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.watch-change-amt {
+  font-size: 0.76rem;
+  opacity: 0.92;
+}
+
+.watch-compare-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(7, 13, 28, 0.52);
+  border-radius: 10px;
+  padding: 10px 12px;
+  flex-wrap: wrap;
+}
+
+.watch-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-col strong {
+  font-size: 0.95rem;
+}
+
+.watch-arrow {
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.daily-strip-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.daily-strip-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.daily-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.daily-chip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(15, 27, 52, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.16);
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-date {
+  color: var(--muted);
+  font-size: 0.69rem;
+}
+
+.daily-price {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.daily-pct {
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
 .budget-calc-row {
   display: flex;
   flex-direction: column;
@@ -1447,6 +1656,6 @@ body {
 @media (max-width: 640px) {
   .kpi-grid { grid-template-columns: 1fr 1fr; }
   .form-grid, .form-row-2, .calc-kpi-row { grid-template-columns: 1fr; }
-  .portfolio-grid { grid-template-columns: 1fr; }
+  .portfolio-grid, .watchlist-grid { grid-template-columns: 1fr; }
   .account-summary { margin-left: 0; }
 }

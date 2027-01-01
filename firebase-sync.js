@@ -97,9 +97,11 @@ export function initCloudSync({
         const guest = getGuestSnapshot();
         const hasGuestData =
           (guest.positions && guest.positions.length > 0) ||
+          (guest.watchlist && guest.watchlist.length > 0) ||
           (guest.closed && guest.closed.length > 0);
         await setDoc(docRef, {
           positions: guest.positions || [],
+          watchlist: guest.watchlist || [],
           closed: guest.closed || [],
           settings: guest.settings || { capital: 1000000, riskPct: 1.0 },
           ownerEmail: user.email || "",
@@ -108,26 +110,28 @@ export function initCloudSync({
         });
         onCloudSnapshot({
           positions: guest.positions || [],
+          watchlist: guest.watchlist || [],
           closed: guest.closed || [],
           settings: guest.settings || { capital: 1000000, riskPct: 1.0 },
         });
         onNotify(
           hasGuestData
-            ? `已登入 ${user.displayName || user.email}，並將本機持倉自動同步至雲端！`
-            : `已登入 ${user.displayName || user.email}，之後的買進與加倉將自動儲存到你的專屬雲端！`,
+            ? `已登入 ${user.displayName || user.email}，並將本機持倉與追蹤名單自動同步至雲端！`
+            : `已登入 ${user.displayName || user.email}，之後的買進與持續追蹤將自動儲存到你的專屬雲端！`,
           "success"
         );
       } else {
         const data = snap.data() || {};
         onCloudSnapshot({
           positions: Array.isArray(data.positions) ? data.positions : [],
+          watchlist: Array.isArray(data.watchlist) ? data.watchlist : [],
           closed: Array.isArray(data.closed) ? data.closed : [],
           settings:
             data.settings && data.settings.capital > 0
               ? data.settings
               : { capital: 1000000, riskPct: 1.0 },
         });
-        onNotify(`已登入 ${user.displayName || user.email}，已載入你的雲端持倉紀錄。`, "success");
+        onNotify(`已登入 ${user.displayName || user.email}，已載入你的雲端持倉與追蹤名單。`, "success");
       }
 
       onSyncStatus("☁️ 已同步雲端");
@@ -140,6 +144,7 @@ export function initCloudSync({
           const data = liveSnap.data() || {};
           onCloudSnapshot({
             positions: Array.isArray(data.positions) ? data.positions : [],
+            watchlist: Array.isArray(data.watchlist) ? data.watchlist : [],
             closed: Array.isArray(data.closed) ? data.closed : [],
             settings:
               data.settings && data.settings.capital > 0
@@ -214,6 +219,7 @@ export async function pushCloudPortfolio(uid, payload, { onSyncStatus, onNotify 
       docRef,
       {
         positions: payload.positions || [],
+        watchlist: payload.watchlist || [],
         closed: payload.closed || [],
         settings: payload.settings || { capital: 1000000, riskPct: 1.0 },
         updatedAt: serverTimestamp(),

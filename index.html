@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>股票測試2027｜台股海龜交易法 20日新高雷達與持倉追蹤</title>
   <meta name="description" content="台股海龜交易法選股雷達：自動提醒近20日最高點突破標的、評估海龜適合度，並追蹤持倉該咬小虧退場還是順勢加倉。" />
-  <link rel="stylesheet" href="styles.css?v=20270101e" />
+  <link rel="stylesheet" href="styles.css?v=20270101f" />
 </head>
 <body>
   <!-- Figma MCP Exported Background + Live Glowing Wave Shader Layer -->
@@ -192,6 +192,21 @@
 
       <div id="portfolioList" class="portfolio-grid"></div>
 
+      <!-- Continuous Watchlist Section (Compare daily price vs added date price) -->
+      <div class="watchlist-section" id="watchlistSection">
+        <div class="watchlist-header">
+          <div>
+            <h3>👀 持續追蹤區（每日股價 vs. 放入日基準價） <span class="tab-badge" id="watchlistCountBadge">0</span></h3>
+            <p class="muted" style="margin:4px 0 0;">把有興趣的個股先放進來，系統會鎖定放入當天的收盤價當作基準，每天打開都能追蹤它的漲跌變化與是否接近突破點。</p>
+          </div>
+          <div class="watchlist-add-bar">
+            <select id="watchlistQuickSelect" class="select select-sm" aria-label="選擇要加入持續追蹤的個股"></select>
+            <button class="btn btn-watch btn-sm" id="watchlistQuickAddBtn" type="button">👀 加入今日基準</button>
+          </div>
+        </div>
+        <div id="watchlistGrid" class="watchlist-grid"></div>
+      </div>
+
       <div class="closed-section" id="closedTradesSection">
         <div class="closed-header">
           <h3>📜 已結案交易紀錄（檢視大賺小賠紀律）</h3>
@@ -335,6 +350,7 @@
         <a class="btn btn-yahoo" id="detailYahooLink" href="https://tw.stock.yahoo.com/" target="_blank" rel="noopener noreferrer">Yahoo 股市 ↗</a>
         <button class="btn btn-ghost" id="detailToCalcBtn" type="button">🧮 帶入部位計算機</button>
         <button class="btn btn-primary" id="detailAddPosBtn" type="button">➕ 買進並加入追蹤</button>
+        <button class="btn btn-watch" id="detailWatchBtn" type="button">👀 加入持續追蹤</button>
       </div>
     </div>
   </div>
@@ -534,7 +550,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="figma-bg-shader.js?v=20270101e"></script>
-  <script type="module" src="app.js?v=20270101e"></script>
+  <script src="figma-bg-shader.js?v=20270101f"></script>
+  <script type="module" src="app.js?v=20270101f"></script>
 </body>
 </html>
