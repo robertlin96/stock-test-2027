@@ -8,6 +8,13 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Figma MCP Exported Background + Live Glowing Wave Shader Layer -->
+  <div class="figma-bg-layer" aria-hidden="true">
+    <div class="figma-bg-image"></div>
+    <canvas id="figmaShaderCanvas"></canvas>
+    <div class="figma-bg-vignette"></div>
+  </div>
+
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
@@ -19,6 +26,7 @@
       </div>
       <div class="meta-bar">
         <span class="meta-chip" id="marketDateChip">資料日期：載入中...</span>
+        <button class="btn btn-ghost btn-sm" id="toggleMotionBgBtn" type="button" aria-pressed="true" title="切換 Figma 動態發光波浪背景">✨ 動態極光：開</button>
         <button class="btn btn-primary btn-sm" id="quickAddPosBtn">➕ 登錄我的買進</button>
       </div>
     </div>
@@ -430,6 +438,7 @@
     </div>
   </div>
 
+  <script src="figma-bg-shader.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

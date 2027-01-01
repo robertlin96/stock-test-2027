@@ -1,29 +1,31 @@
 :root {
-  --bg: #0b1120;
-  --bg-elev: #111a2e;
-  --bg-card: #16213a;
-  --bg-hover: #1c2a48;
-  --border: #253455;
-  --text: #eef3ff;
-  --muted: #93a4c6;
+  --bg: #050a18;
+  --bg-elev: rgba(12, 22, 42, 0.72);
+  --bg-card: rgba(15, 27, 52, 0.58);
+  --bg-hover: rgba(26, 44, 78, 0.72);
+  --border: rgba(125, 211, 252, 0.16);
+  --border-bright: rgba(56, 189, 248, 0.42);
+  --text: #f1f6ff;
+  --muted: #9db2d6;
   --accent: #38bdf8;
   --accent-strong: #0284c7;
   /* Taiwan stock conventions: Red = Up, Green = Down */
   --tw-up: #f87171;
-  --tw-up-bg: rgba(239, 68, 68, 0.14);
+  --tw-up-bg: rgba(239, 68, 68, 0.16);
   --tw-down: #34d399;
-  --tw-down-bg: rgba(16, 185, 129, 0.14);
+  --tw-down-bg: rgba(16, 185, 129, 0.16);
   /* Action semantic colors */
   --stop: #fb7185;
-  --stop-bg: rgba(244, 63, 94, 0.18);
+  --stop-bg: rgba(244, 63, 94, 0.2);
   --exit: #fbbf24;
-  --exit-bg: rgba(245, 158, 11, 0.18);
+  --exit-bg: rgba(245, 158, 11, 0.2);
   --add: #34d399;
-  --add-bg: rgba(16, 185, 129, 0.18);
+  --add-bg: rgba(16, 185, 129, 0.2);
   --hold: #60a5fa;
-  --hold-bg: rgba(59, 130, 246, 0.16);
-  --radius: 14px;
-  --radius-sm: 9px;
+  --hold-bg: rgba(59, 130, 246, 0.18);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --glass-shadow: 0 12px 32px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 * {
@@ -33,10 +35,57 @@
 body {
   margin: 0;
   font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: radial-gradient(circle at top right, #162544 0%, var(--bg) 48%);
+  background-color: var(--bg);
   color: var(--text);
   line-height: 1.55;
   min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Figma Exported Background + Live Glowing Wave Shader */
+.figma-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: #050a18;
+}
+
+.figma-bg-image {
+  position: absolute;
+  inset: -2%;
+  background: url("./assets/figma-bg.png") center center / cover no-repeat;
+  filter: saturate(1.12) contrast(1.04);
+  transform: scale(1.02);
+  animation: figmaBgFloat 26s ease-in-out infinite alternate;
+}
+
+@keyframes figmaBgFloat {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.06) translate3d(-1.2%, -0.8%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figma-bg-image { animation: none; }
+}
+
+#figmaShaderCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  transition: opacity 0.35s ease;
+}
+
+.figma-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(5, 10, 24, 0.18) 0%, rgba(5, 10, 24, 0.42) 65%, rgba(5, 10, 24, 0.72) 100%);
 }
 
 .container {
@@ -54,9 +103,11 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  backdrop-filter: blur(12px);
-  background: rgba(11, 17, 32, 0.86);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(7, 13, 28, 0.68);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
 }
 
 .topbar-inner {
@@ -1086,6 +1137,49 @@ body {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* Glassmorphism polish over Figma background */
+.kpi-card,
+.table-wrap,
+.pos-card,
+.card,
+.account-strip,
+.closed-section,
+.empty-state,
+.urgent-banner {
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: var(--glass-shadow);
+}
+
+.kpi-card:hover {
+  border-color: var(--border-bright);
+  box-shadow: 0 14px 36px rgba(14, 165, 233, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.modal {
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  background: rgba(10, 18, 36, 0.86);
+  border-color: var(--border-bright);
+}
+
+.input,
+.select,
+.pill,
+.meta-chip {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.stock-table th {
+  background: rgba(7, 13, 28, 0.62);
+}
+
+.footer {
+  backdrop-filter: blur(10px);
+  background: rgba(5, 10, 24, 0.48);
 }
 
 /* Responsive */
