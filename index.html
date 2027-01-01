@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>股票測試2027｜台股海龜交易法 20日新高雷達與持倉追蹤</title>
   <meta name="description" content="台股海龜交易法選股雷達：自動提醒近20日最高點突破標的、評估海龜適合度，並追蹤持倉該咬小虧退場還是順勢加倉。" />
-  <link rel="stylesheet" href="styles.css?v=20270101g" />
+  <link rel="stylesheet" href="styles.css?v=20270101h" />
 </head>
 <body>
   <!-- Figma MCP Exported Background + Live Glowing Wave Shader Layer -->
@@ -83,7 +83,7 @@
         🔥 20日新高雷達
       </button>
       <button class="tab" data-tab="portfolio" role="tab" aria-selected="false" type="button">
-        💼 我的真正投資 <span class="tab-badge" id="portfolioCountBadge">0</span>
+        💼 實際買進持倉 <span class="tab-badge" id="portfolioCountBadge">0</span>
       </button>
       <button class="tab" data-tab="watchlist" role="tab" aria-selected="false" type="button">
         👀 持續追蹤區 <span class="tab-badge tab-badge-watch" id="watchlistTabBadge">0</span>
@@ -152,7 +152,7 @@
     <section class="tab-panel" id="panel-portfolio" role="tabpanel">
       <div class="portfolio-header">
         <div>
-          <h2>💼 我的真正投資（實際買進持倉）</h2>
+          <h2>💼 實際買進持倉</h2>
           <p class="muted">
             只放你已實際買進的股票。系統依據進場時的 <strong>N (20日ATR)</strong> 與每日最新收盤價，自動提醒該
             <span class="tag-inline tag-stop">咬小虧退場 (-2N)</span>、
@@ -210,7 +210,7 @@
         <div>
           <h2>👀 持續追蹤區（觀察名單・每日與放入日股價比較）</h2>
           <p class="muted">
-            這裡專放<strong>有興趣但尚未買進</strong>的個股。放進去時會鎖定當天的收盤價當作比較基準，之後每天打開都能直接對照漲跌變化；確定要買時可一鍵轉入「💼 我的真正投資」。
+            這裡專放<strong>有興趣但尚未買進</strong>的個股。放進去時會鎖定當天的收盤價當作比較基準，之後每天打開都能直接對照漲跌變化；確定要買時可一鍵轉入「💼 實際買進持倉」。
           </p>
         </div>
         <div class="watchlist-add-bar">
@@ -565,7 +565,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="figma-bg-shader.js?v=20270101g"></script>
-  <script type="module" src="app.js?v=20270101g"></script>
+  <script src="figma-bg-shader.js?v=20270101h"></script>
+  <script type="module" src="app.js?v=20270101h"></script>
 </body>
 </html>

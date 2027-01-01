@@ -4,7 +4,7 @@ import {
   signInWithGoogle,
   signOutGoogle,
   pushCloudPortfolio,
-} from "./firebase-sync.js?v=20270101g";
+} from "./firebase-sync.js?v=20270101h";
 
 (() => {
   "use strict";
@@ -355,7 +355,7 @@ import {
       banner.innerHTML = `
         <div class="urgent-banner-title">
           <span>🚨 今日持倉操作提醒（共 ${urgent.length} 檔觸發海龜訊號）</span>
-          <button class="btn btn-sm btn-ghost" id="bannerGoPortfolio" type="button">前往我的投資追蹤 →</button>
+          <button class="btn btn-sm btn-ghost" id="bannerGoPortfolio" type="button">前往實際買進持倉 →</button>
         </div>
         <div class="urgent-items">
           ${urgent
