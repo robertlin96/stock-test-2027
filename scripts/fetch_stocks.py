@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 股票測試2027 — 台股海龜交易法資料抓取、突破掃描與回測評分腳本
-零第三方套件依賴（僅使用 Python 標準庫），適合本地與 GitHub Actions 自動排程執行。
+零第三方套件依賴（僅使用 Python 標準庫），支援動態抓取 TWSE 上市 + TPEx 上櫃
+高流動性前 250~300 檔主流標的與官方產業別，適合本地與 GitHub Actions 自動排程執行。
 """
 
 from __future__ import annotations
@@ -9,8 +10,8 @@ from __future__ import annotations
 import concurrent.futures
 import datetime as dt
 import json
-import math
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -21,7 +22,11 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 WATCHLIST_PATH = ROOT_DIR / "data" / "watchlist.json"
+UNIVERSE_CACHE_PATH = ROOT_DIR / "data" / "universe_cache.json"
 OUTPUT_PATH = ROOT_DIR / "data" / "stocks.json"
+
+TWSE_TOP_N = 200
+TPEX_TOP_N = 70
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -34,6 +39,181 @@ BUY_FEE_RATE = 0.001425
 SELL_FEE_RATE = 0.001425
 SELL_TAX_STOCK = 0.003
 SELL_TAX_ETF = 0.001
+
+# Official TWSE / TPEx MOPS industry codes -> Traditional Chinese names
+INDUSTRY_MAP: dict[str, str] = {
+    "01": "水泥工業",
+    "02": "食品工業",
+    "03": "塑膠工業",
+    "04": "紡織纖維",
+    "05": "電機機械",
+    "06": "電器電纜",
+    "08": "玻璃陶瓷",
+    "09": "造紙工業",
+    "10": "鋼鐵工業",
+    "11": "橡膠工業",
+    "12": "汽車工業",
+    "14": "建材營造",
+    "15": "航運業",
+    "16": "觀光餐旅",
+    "17": "金融保險",
+    "18": "貿易百貨",
+    "19": "綜合",
+    "20": "其他",
+    "21": "化學工業",
+    "22": "生技醫療",
+    "23": "油電燃氣",
+    "24": "半導體",
+    "25": "電腦及週邊",
+    "26": "光電業",
+    "27": "通信網路",
+    "28": "電子零組件",
+    "29": "電子通路",
+    "30": "資訊服務",
+    "31": "其他電子",
+    "32": "文化創意",
+    "33": "農業科技",
+    "34": "電子商務",
+    "35": "綠能環保",
+    "36": "數位雲端",
+    "37": "運動休閒",
+    "38": "居家生活",
+}
+
+RE_STOCK_4D = re.compile(r"^[1-9]\d{3}$")
+RE_ETF = re.compile(r"^00\d{2,4}[A-Z]?$")
+
+
+def fetch_json(url: str, timeout: int = 18) -> Any:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def parse_number(val: Any) -> float:
+    if val is None:
+        return 0.0
+    s = str(val).replace(",", "").strip()
+    if not s or s in ("--", "---", "N/A"):
+        return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+def build_dynamic_universe(core_watchlist: list[dict[str, str]]) -> list[dict[str, str]]:
+    """
+    Combine core watchlist.json with TWSE top 200 & TPEx top 70 by daily turnover.
+    Falls back to cached universe if TWSE/TPEx OpenAPI is temporarily unavailable.
+    """
+    by_code: dict[str, dict[str, str]] = {}
+    for item in core_watchlist:
+        by_code[item["code"]] = dict(item)
+
+    try:
+        print("[INFO] Fetching TWSE & TPEx top-liquidity rankings and industry maps...")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+            f_twse_day = ex.submit(fetch_json, "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL")
+            f_tpex_day = ex.submit(fetch_json, "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes")
+            f_twse_ind = ex.submit(fetch_json, "https://openapi.twse.com.tw/v1/opendata/t187ap03_L")
+            f_tpex_ind = ex.submit(fetch_json, "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O")
+
+            twse_day = f_twse_day.result()
+            tpex_day = f_tpex_day.result()
+            twse_ind_rows = f_twse_ind.result()
+            tpex_ind_rows = f_tpex_ind.result()
+
+        twse_industry: dict[str, str] = {}
+        for row in twse_ind_rows or []:
+            c = str(row.get("公司代號") or "").strip()
+            ind_code = str(row.get("產業別") or "").strip().zfill(2)
+            if c:
+                twse_industry[c] = INDUSTRY_MAP.get(ind_code, "其他")
+
+        tpex_industry: dict[str, str] = {}
+        for row in tpex_ind_rows or []:
+            c = str(row.get("SecuritiesCompanyCode") or "").strip()
+            ind_code = str(row.get("SecuritiesIndustryCode") or "").strip().zfill(2)
+            if c:
+                tpex_industry[c] = INDUSTRY_MAP.get(ind_code, "其他")
+
+        # Rank TWSE listed stocks + liquid ETFs by TradeValue
+        twse_candidates: list[tuple[float, dict[str, str]]] = []
+        for row in twse_day or []:
+            code = str(row.get("Code") or "").strip()
+            name = str(row.get("Name") or "").strip()
+            if not code or not name:
+                continue
+            is_stock = bool(RE_STOCK_4D.match(code))
+            is_etf = bool(RE_ETF.match(code))
+            if not (is_stock or is_etf):
+                continue
+            # Skip bond/inverse/leveraged odd tickers unless already in core watchlist
+            if is_etf and code.endswith("B") and code not in by_code:
+                continue
+            close_p = parse_number(row.get("ClosingPrice"))
+            trade_val = parse_number(row.get("TradeValue"))
+            if close_p <= 0 or trade_val <= 0:
+                continue
+            sector = "ETF" if is_etf else twse_industry.get(code, "其他")
+            twse_candidates.append(
+                (trade_val, {"code": code, "name": name, "sector": sector, "market": "TW"})
+            )
+
+        twse_candidates.sort(key=lambda x: x[0], reverse=True)
+        for _, item in twse_candidates[:TWSE_TOP_N]:
+            if item["code"] not in by_code:
+                by_code[item["code"]] = item
+
+        # Rank TPEx OTC stocks by TransactionAmount
+        tpex_candidates: list[tuple[float, dict[str, str]]] = []
+        for row in tpex_day or []:
+            code = str(row.get("SecuritiesCompanyCode") or "").strip()
+            name = str(row.get("CompanyName") or "").strip()
+            if not code or not name or not RE_STOCK_4D.match(code):
+                continue
+            close_p = parse_number(row.get("Close"))
+            trade_val = parse_number(row.get("TransactionAmount"))
+            if close_p <= 0 or trade_val <= 0:
+                continue
+            sector = tpex_industry.get(code, "上櫃電子/其他")
+            tpex_candidates.append(
+                (trade_val, {"code": code, "name": name, "sector": sector, "market": "TWO"})
+            )
+
+        tpex_candidates.sort(key=lambda x: x[0], reverse=True)
+        for _, item in tpex_candidates[:TPEX_TOP_N]:
+            if item["code"] not in by_code:
+                by_code[item["code"]] = item
+
+        universe = list(by_code.values())
+        UNIVERSE_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        UNIVERSE_CACHE_PATH.write_text(
+            json.dumps(universe, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        print(
+            f"[INFO] Built dynamic universe: {len(universe)} stocks "
+            f"(Core {len(core_watchlist)} + TWSE Top {TWSE_TOP_N} + TPEx Top {TPEX_TOP_N})"
+        )
+        return universe
+
+    except Exception as exc:
+        print(f"[WARN] TWSE/TPEx dynamic ranking failed ({exc}); checking cache...", file=sys.stderr)
+        if UNIVERSE_CACHE_PATH.exists():
+            cached = json.loads(UNIVERSE_CACHE_PATH.read_text(encoding="utf-8"))
+            for item in cached:
+                if item["code"] not in by_code:
+                    by_code[item["code"]] = item
+            print(f"[INFO] Loaded cached universe: {len(by_code)} stocks")
+        return list(by_code.values())
 
 
 def fetch_yahoo_chart(symbol: str, range_str: str = "2y") -> list[dict[str, Any]]:
@@ -92,11 +272,10 @@ def fetch_yahoo_chart(symbol: str, range_str: str = "2y") -> list[dict[str, Any]
                     "close": round(float(c), 2),
                     "volume": int(v or 0),
                 }
-            bars = [by_date[k] for k in sorted(by_date.keys())]
-            return bars
+            return [by_date[k] for k in sorted(by_date.keys())]
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
             last_err = exc
-            time.sleep(0.5 * (attempt + 1))
+            time.sleep(0.45 * (attempt + 1))
 
     if last_err:
         print(f"[WARN] Failed {symbol}: {last_err}", file=sys.stderr)
@@ -112,7 +291,6 @@ def compute_indicators(bars: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for i, bar in enumerate(bars):
         h = bar["high"]
         l = bar["low"]
-        c = bar["close"]
         if i == 0:
             tr = h - l
         else:
@@ -152,13 +330,7 @@ def run_turtle_backtest(
     risk_pct: float = 0.01,
     max_units: int = 4,
 ) -> dict[str, Any]:
-    """
-    Backtest Turtle System 1 (Long-only for Taiwan stocks):
-    - Entry: Close breaks above prior 20-day high
-    - Pyramiding: Add 1 unit each time close >= last_entry + 0.5 * entry_N (up to 4 units)
-    - Hard Stop: Low <= latest_entry - 2 * entry_N (moves up with each pyramid)
-    - Trend Exit: Close < prior 10-day low
-    """
+    """Backtest Turtle System 1 (Long-only Taiwan stocks with realistic fees & tax)."""
     sell_tax = SELL_TAX_ETF if is_etf else SELL_TAX_STOCK
     start_idx = 55
     if len(enriched) <= start_idx + 10:
@@ -170,13 +342,14 @@ def run_turtle_backtest(
             "avgWinLossRatio": 0.0,
             "maxDrawdownPct": 0.0,
             "tradeCount": 0,
+            "avgTurnoverM": 0.0,
             "suitabilityScore": 0,
             "grade": "C",
             "verdict": "歷史資料不足，暫無法評估海龜適合度。",
         }
 
     cash = initial_capital
-    units: list[dict[str, float]] = []  # each: {"shares": float, "price": float, "cost": float}
+    units: list[dict[str, float]] = []
     last_entry_price = 0.0
     entry_n = 0.0
     stop_price = 0.0
@@ -197,21 +370,17 @@ def run_turtle_backtest(
         if n is None or n <= 0 or high20 is None or low10 is None:
             continue
 
-        # 1. Check exits if holding
         if units:
             exit_price: float | None = None
             if l <= stop_price:
-                # Hard 2N stop triggered
                 exit_price = min(bar["open"], stop_price) if bar["open"] <= stop_price else stop_price
             elif c < low10:
-                # 10-day low trend exit
                 exit_price = c
 
             if exit_price is not None:
                 total_shares = sum(u["shares"] for u in units)
                 total_cost = sum(u["cost"] for u in units)
-                gross = total_shares * exit_price
-                net = gross * (1.0 - SELL_FEE_RATE - sell_tax)
+                net = total_shares * exit_price * (1.0 - SELL_FEE_RATE - sell_tax)
                 cash += net
                 trade_pnls.append(net - total_cost)
                 units = []
@@ -219,7 +388,6 @@ def run_turtle_backtest(
                 entry_n = 0.0
                 stop_price = 0.0
 
-        # 2. Check pyramiding if still holding
         if units and len(units) < max_units:
             next_add_price = last_entry_price + 0.5 * entry_n
             if c >= next_add_price:
@@ -234,7 +402,6 @@ def run_turtle_backtest(
                     last_entry_price = c
                     stop_price = max(stop_price, last_entry_price - 2.0 * entry_n)
 
-        # 3. Check fresh entry if flat
         if not units and c > high20:
             equity = cash
             unit_shares = int((equity * risk_pct) / max(n, 0.01))
@@ -248,14 +415,11 @@ def run_turtle_backtest(
                 entry_n = n
                 stop_price = last_entry_price - 2.0 * entry_n
 
-        mark_equity = cash + sum(u["shares"] * c for u in units)
-        equity_curve.append(mark_equity)
+        equity_curve.append(cash + sum(u["shares"] * c for u in units))
 
-    # Mark-to-market final open position for total return
     final_equity = equity_curve[-1] if equity_curve else initial_capital
     total_return_pct = ((final_equity - initial_capital) / initial_capital) * 100.0
 
-    # Max drawdown
     peak = initial_capital
     max_dd = 0.0
     for eq in equity_curve:
@@ -265,7 +429,6 @@ def run_turtle_backtest(
         if dd > max_dd:
             max_dd = dd
 
-    # Trade stats (include open trade unrealized PnL if currently holding for realism)
     closed_pnls = list(trade_pnls)
     if units:
         total_shares = sum(u["shares"] for u in units)
@@ -290,23 +453,15 @@ def run_turtle_backtest(
     avg_loss = (gross_loss / len(losses)) if losses else 0.0
     avg_wl_ratio = (avg_win / avg_loss) if avg_loss > 0 else (2.5 if avg_win > 0 else 0.0)
 
-    # Average 20-day daily turnover (TWD) for liquidity score
     recent_20 = enriched[-20:]
     avg_turnover_twd = sum(b["close"] * b["volume"] for b in recent_20) / max(len(recent_20), 1)
 
-    # Suitability Score (0 - 100)
     score = 0.0
-    # Profit Factor (max 35 pts)
     score += min(35.0, max(0.0, (profit_factor - 0.5) / 2.0 * 35.0))
-    # Total Return (max 25 pts)
     score += min(25.0, max(0.0, (total_return_pct + 5.0) / 40.0 * 25.0))
-    # Avg Win/Loss Ratio (max 15 pts)
     score += min(15.0, max(0.0, avg_wl_ratio / 2.5 * 15.0))
-    # Drawdown control (max 15 pts: <10% gets full, >30% gets 0)
     score += min(15.0, max(0.0, (30.0 - max_dd) / 20.0 * 15.0))
-    # Liquidity (max 10 pts: >= 100M TWD/day gets full)
-    liq_ratio = min(1.0, avg_turnover_twd / 100_000_000.0)
-    score += liq_ratio * 10.0
+    score += min(1.0, avg_turnover_twd / 100_000_000.0) * 10.0
 
     if trade_count < 2:
         score = min(score, 50.0)
@@ -347,8 +502,10 @@ def analyze_stock(item: dict[str, str]) -> dict[str, Any] | None:
     symbol = f"{code}.{market}"
     bars = fetch_yahoo_chart(symbol, range_str="2y")
     if len(bars) < 30 and market == "TW":
-        # Try OTC (.TWO) fallback if TW failed
         symbol = f"{code}.TWO"
+        bars = fetch_yahoo_chart(symbol, range_str="2y")
+    elif len(bars) < 30 and market == "TWO":
+        symbol = f"{code}.TW"
         bars = fetch_yahoo_chart(symbol, range_str="2y")
     if len(bars) < 30:
         return None
@@ -369,7 +526,6 @@ def analyze_stock(item: dict[str, str]) -> dict[str, Any] | None:
     low20 = latest["low20"] or low10
     n_val = latest["n"] or max(latest["tr"], 0.1)
 
-    # Breakout & proximity metrics
     is_20d_breakout_close = close > high20
     is_20d_high_intraday = latest["high"] >= high20
     is_55d_breakout_close = close > high55
@@ -377,12 +533,10 @@ def analyze_stock(item: dict[str, str]) -> dict[str, Any] | None:
     dist_to_high20_pct = round(((close - high20) / high20) * 100.0, 2) if high20 else 0.0
     dist_to_low10_pct = round(((close - low10) / low10) * 100.0, 2) if low10 else 0.0
 
-    # 20-day average volume & volume ratio
     recent_vols = [b["volume"] for b in enriched[-21:-1]]
     avg_vol20 = sum(recent_vols) / max(len(recent_vols), 1)
     vol_ratio = round(latest["volume"] / avg_vol20, 2) if avg_vol20 > 0 else 1.0
 
-    # Determine Turtle status tag
     if is_55d_breakout_close:
         signal_code = "BREAKOUT_55"
         signal_label = "突破55日新高 (系統二)"
@@ -404,7 +558,7 @@ def analyze_stock(item: dict[str, str]) -> dict[str, Any] | None:
 
     backtest = run_turtle_backtest(enriched, is_etf=is_etf)
 
-    # Compact recent 65 bars for frontend charting
+    # Compact recent 60 bars for frontend charting & continuous watchlist daily comparison
     history = [
         [
             b["date"],
@@ -415,7 +569,7 @@ def analyze_stock(item: dict[str, str]) -> dict[str, Any] | None:
             b["high20"],
             b["low10"],
         ]
-        for b in enriched[-65:]
+        for b in enriched[-60:]
     ]
 
     return {
@@ -464,11 +618,11 @@ def send_optional_notifications(summary: dict[str, Any], stocks: list[dict[str, 
 
     lines = [
         f"🐢 **股票測試2027 — 台股海龜法收盤雷達 ({summary['latestMarketDate']})**",
-        f"掃描標的：{summary['totalStocks']} 檔｜突破20日新高：{len(breakouts)} 檔｜接近突破：{summary['near20Count']} 檔",
+        f"掃描高流動性標的：{summary['totalStocks']} 檔｜突破20日新高：{len(breakouts)} 檔｜接近突破：{summary['near20Count']} 檔",
         "",
     ]
     if breakouts:
-        lines.append("🔥 **今日突破／創 20 日新高：**")
+        lines.append("🔥 **今日突破／創 20 日新高（精選前 15 檔）：**")
         for s in breakouts[:15]:
             lines.append(
                 f"• {s['code']} {s['name']} 收 {s['close']} ({s['changePct']:+.2f}%)｜"
@@ -513,7 +667,7 @@ def send_optional_notifications(summary: dict[str, Any], stocks: list[dict[str, 
             req = urllib.request.Request(
                 tg_url,
                 data=body,
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=10):
@@ -523,12 +677,13 @@ def send_optional_notifications(summary: dict[str, Any], stocks: list[dict[str, 
 
 
 def main() -> int:
-    watchlist = json.loads(WATCHLIST_PATH.read_text(encoding="utf-8"))
-    print(f"[INFO] Fetching {len(watchlist)} Taiwan stocks...")
+    core_watchlist = json.loads(WATCHLIST_PATH.read_text(encoding="utf-8"))
+    universe = build_dynamic_universe(core_watchlist)
+    print(f"[INFO] Fetching daily OHLCV for {len(universe)} Taiwan stocks...")
 
     results: list[dict[str, Any]] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
-        futures = [executor.submit(analyze_stock, item) for item in watchlist]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        futures = [executor.submit(analyze_stock, item) for item in universe]
         for future in concurrent.futures.as_completed(futures):
             res = future.result()
             if res is not None:
@@ -538,7 +693,6 @@ def main() -> int:
         print("[ERROR] No stock data fetched.", file=sys.stderr)
         return 1
 
-    # Sort: breakouts first, then nearest to 20d high, then suitability score
     signal_priority = {
         "BREAKOUT_55": 0,
         "BREAKOUT_20": 1,
@@ -580,9 +734,11 @@ def main() -> int:
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
+    size_kb = OUTPUT_PATH.stat().st_size / 1024.0
     print(
-        f"[OK] Saved {len(results)} stocks to {OUTPUT_PATH} "
-        f"(Market Date: {latest_date}, 20D Breakouts: {summary['breakout20Count']})"
+        f"[OK] Saved {len(results)} stocks to {OUTPUT_PATH} ({size_kb:.1f} KB, "
+        f"Market Date: {latest_date}, 20D Breakouts: {summary['breakout20Count']}, "
+        f"Near 20D: {summary['near20Count']}, S/A Grade: {summary['topGradeCount']})"
     )
 
     send_optional_notifications(summary, results)

@@ -1,0 +1,1670 @@
+[
+  {
+    "code": "0050",
+    "name": "元大台灣50",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "0056",
+    "name": "元大高股息",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "006208",
+    "name": "富邦台50",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "00878",
+    "name": "國泰永續高股息",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "00919",
+    "name": "群益台灣精選高息",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "00713",
+    "name": "元大台灣高息低波",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "00631L",
+    "name": "元大台灣50正2",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "00757",
+    "name": "統一FANG+",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "2330",
+    "name": "台積電",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "2454",
+    "name": "聯發科",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "2303",
+    "name": "聯電",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3711",
+    "name": "日月光投控",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "2379",
+    "name": "瑞昱",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3034",
+    "name": "聯詠",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3661",
+    "name": "世芯-KY",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3443",
+    "name": "創意",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "2408",
+    "name": "南亞科",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "2344",
+    "name": "華邦電",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3035",
+    "name": "智原",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6415",
+    "name": "矽力*-KY",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "5274",
+    "name": "信驊",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "8299",
+    "name": "群聯",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "2317",
+    "name": "鴻海",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "2382",
+    "name": "廣達",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "3231",
+    "name": "緯創",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "6669",
+    "name": "緯穎",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "2376",
+    "name": "技嘉",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "2357",
+    "name": "華碩",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "2356",
+    "name": "英業達",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "2324",
+    "name": "仁寶",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "4938",
+    "name": "和碩",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "2353",
+    "name": "宏碁",
+    "sector": "電子代工/AI",
+    "market": "TW"
+  },
+  {
+    "code": "2308",
+    "name": "台達電",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "3017",
+    "name": "奇鋐",
+    "sector": "散熱/零組件",
+    "market": "TW"
+  },
+  {
+    "code": "3324",
+    "name": "雙鴻",
+    "sector": "散熱/零組件",
+    "market": "TWO"
+  },
+  {
+    "code": "2383",
+    "name": "台光電",
+    "sector": "PCB/零組件",
+    "market": "TW"
+  },
+  {
+    "code": "2368",
+    "name": "金像電",
+    "sector": "PCB/零組件",
+    "market": "TW"
+  },
+  {
+    "code": "3037",
+    "name": "欣興",
+    "sector": "PCB/零組件",
+    "market": "TW"
+  },
+  {
+    "code": "2327",
+    "name": "國巨",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "3008",
+    "name": "大立光",
+    "sector": "光電",
+    "market": "TW"
+  },
+  {
+    "code": "2345",
+    "name": "智邦",
+    "sector": "網通",
+    "market": "TW"
+  },
+  {
+    "code": "2301",
+    "name": "光寶科",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "2360",
+    "name": "致茂",
+    "sector": "電子設備",
+    "market": "TW"
+  },
+  {
+    "code": "2395",
+    "name": "研華",
+    "sector": "工業電腦",
+    "market": "TW"
+  },
+  {
+    "code": "2049",
+    "name": "上銀",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "1519",
+    "name": "華城",
+    "sector": "重電能源",
+    "market": "TW"
+  },
+  {
+    "code": "1513",
+    "name": "中興電",
+    "sector": "重電能源",
+    "market": "TW"
+  },
+  {
+    "code": "1503",
+    "name": "士電",
+    "sector": "重電能源",
+    "market": "TW"
+  },
+  {
+    "code": "2603",
+    "name": "長榮",
+    "sector": "航運",
+    "market": "TW"
+  },
+  {
+    "code": "2609",
+    "name": "陽明",
+    "sector": "航運",
+    "market": "TW"
+  },
+  {
+    "code": "2615",
+    "name": "萬海",
+    "sector": "航運",
+    "market": "TW"
+  },
+  {
+    "code": "2618",
+    "name": "長榮航",
+    "sector": "航運",
+    "market": "TW"
+  },
+  {
+    "code": "2610",
+    "name": "華航",
+    "sector": "航運",
+    "market": "TW"
+  },
+  {
+    "code": "2881",
+    "name": "富邦金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2882",
+    "name": "國泰金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2891",
+    "name": "中信金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2886",
+    "name": "兆豐金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2884",
+    "name": "玉山金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2885",
+    "name": "元大金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2892",
+    "name": "第一金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "5880",
+    "name": "合庫金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2880",
+    "name": "華南金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2890",
+    "name": "永豐金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "2887",
+    "name": "台新金",
+    "sector": "金融",
+    "market": "TW"
+  },
+  {
+    "code": "5871",
+    "name": "中租-KY",
+    "sector": "金融租賃",
+    "market": "TW"
+  },
+  {
+    "code": "2412",
+    "name": "中華電",
+    "sector": "電信",
+    "market": "TW"
+  },
+  {
+    "code": "3045",
+    "name": "台灣大",
+    "sector": "電信",
+    "market": "TW"
+  },
+  {
+    "code": "4904",
+    "name": "遠傳",
+    "sector": "電信",
+    "market": "TW"
+  },
+  {
+    "code": "1216",
+    "name": "統一",
+    "sector": "傳產消費",
+    "market": "TW"
+  },
+  {
+    "code": "2912",
+    "name": "統一超",
+    "sector": "傳產消費",
+    "market": "TW"
+  },
+  {
+    "code": "2207",
+    "name": "和泰車",
+    "sector": "傳產消費",
+    "market": "TW"
+  },
+  {
+    "code": "2002",
+    "name": "中鋼",
+    "sector": "傳產原物料",
+    "market": "TW"
+  },
+  {
+    "code": "1301",
+    "name": "台塑",
+    "sector": "傳產原物料",
+    "market": "TW"
+  },
+  {
+    "code": "1303",
+    "name": "南亞",
+    "sector": "傳產原物料",
+    "market": "TW"
+  },
+  {
+    "code": "1101",
+    "name": "台泥",
+    "sector": "傳產原物料",
+    "market": "TW"
+  },
+  {
+    "code": "6446",
+    "name": "藥華藥",
+    "sector": "生技醫療",
+    "market": "TW"
+  },
+  {
+    "code": "2464",
+    "name": "盟立",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "6285",
+    "name": "啟碁",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "3189",
+    "name": "景碩",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3029",
+    "name": "零壹",
+    "sector": "資訊服務",
+    "market": "TW"
+  },
+  {
+    "code": "4576",
+    "name": "大銀微系統",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "2313",
+    "name": "華通",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "6416",
+    "name": "瑞祺電通",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "3653",
+    "name": "健策",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "6213",
+    "name": "聯茂",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "8046",
+    "name": "南電",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "00406A",
+    "name": "主動中信台灣收益",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "2480",
+    "name": "敦陽科",
+    "sector": "資訊服務",
+    "market": "TW"
+  },
+  {
+    "code": "2451",
+    "name": "創見",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6139",
+    "name": "亞翔",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "1802",
+    "name": "台玻",
+    "sector": "玻璃陶瓷",
+    "market": "TW"
+  },
+  {
+    "code": "3704",
+    "name": "合勤控",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "3014",
+    "name": "聯陽",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3715",
+    "name": "定穎投控",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "2359",
+    "name": "所羅門",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "2466",
+    "name": "冠西電",
+    "sector": "光電業",
+    "market": "TW"
+  },
+  {
+    "code": "8996",
+    "name": "高力",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "3036",
+    "name": "文曄",
+    "sector": "電子通路",
+    "market": "TW"
+  },
+  {
+    "code": "2468",
+    "name": "華經",
+    "sector": "資訊服務",
+    "market": "TW"
+  },
+  {
+    "code": "4540",
+    "name": "全球傳動",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "00981A",
+    "name": "主動統一台股增長",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "3596",
+    "name": "智易",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "4958",
+    "name": "臻鼎-KY",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "6214",
+    "name": "精誠",
+    "sector": "資訊服務",
+    "market": "TW"
+  },
+  {
+    "code": "6166",
+    "name": "凌華",
+    "sector": "電腦及週邊",
+    "market": "TW"
+  },
+  {
+    "code": "2801",
+    "name": "彰銀",
+    "sector": "金融保險",
+    "market": "TW"
+  },
+  {
+    "code": "7750",
+    "name": "新代",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "3532",
+    "name": "台勝科",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3450",
+    "name": "聯鈞",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6442",
+    "name": "光聖",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "00685L",
+    "name": "群益臺灣加權正2",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "2059",
+    "name": "川湖",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "3665",
+    "name": "貿聯-KY",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "6805",
+    "name": "富世達",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "5434",
+    "name": "崇越",
+    "sector": "電子通路",
+    "market": "TW"
+  },
+  {
+    "code": "7765",
+    "name": "中華資安",
+    "sector": "數位雲端",
+    "market": "TW"
+  },
+  {
+    "code": "00632R",
+    "name": "元大台灣50反1",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "2883",
+    "name": "凱基金",
+    "sector": "金融保險",
+    "market": "TW"
+  },
+  {
+    "code": "2404",
+    "name": "漢唐",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "6526",
+    "name": "達發",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3406",
+    "name": "玉晶光",
+    "sector": "光電業",
+    "market": "TW"
+  },
+  {
+    "code": "2634",
+    "name": "漢翔",
+    "sector": "航運業",
+    "market": "TW"
+  },
+  {
+    "code": "7769",
+    "name": "鴻勁",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6505",
+    "name": "台塑化",
+    "sector": "油電燃氣",
+    "market": "TW"
+  },
+  {
+    "code": "2471",
+    "name": "資通",
+    "sector": "資訊服務",
+    "market": "TW"
+  },
+  {
+    "code": "6414",
+    "name": "樺漢",
+    "sector": "電腦及週邊",
+    "market": "TW"
+  },
+  {
+    "code": "3702",
+    "name": "大聯大",
+    "sector": "電子通路",
+    "market": "TW"
+  },
+  {
+    "code": "3481",
+    "name": "群創",
+    "sector": "光電業",
+    "market": "TW"
+  },
+  {
+    "code": "2449",
+    "name": "京元電子",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3026",
+    "name": "禾伸堂",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "3016",
+    "name": "嘉晶",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3022",
+    "name": "威強電",
+    "sector": "電腦及週邊",
+    "market": "TW"
+  },
+  {
+    "code": "2355",
+    "name": "敬鵬",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "5388",
+    "name": "中磊",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "1597",
+    "name": "直得",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "2492",
+    "name": "華新科",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "3167",
+    "name": "大量",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "3023",
+    "name": "信邦",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "2455",
+    "name": "全新",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "1536",
+    "name": "和大",
+    "sector": "汽車工業",
+    "market": "TW"
+  },
+  {
+    "code": "1605",
+    "name": "華新",
+    "sector": "電器電纜",
+    "market": "TW"
+  },
+  {
+    "code": "2374",
+    "name": "佳能",
+    "sector": "光電業",
+    "market": "TW"
+  },
+  {
+    "code": "2347",
+    "name": "聯強",
+    "sector": "電子通路",
+    "market": "TW"
+  },
+  {
+    "code": "6691",
+    "name": "洋基工程",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "3044",
+    "name": "健鼎",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "009816",
+    "name": "凱基台灣TOP50",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "9945",
+    "name": "潤泰新",
+    "sector": "其他",
+    "market": "TW"
+  },
+  {
+    "code": "1476",
+    "name": "儒鴻",
+    "sector": "紡織纖維",
+    "market": "TW"
+  },
+  {
+    "code": "2474",
+    "name": "可成",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "1326",
+    "name": "台化",
+    "sector": "塑膠工業",
+    "market": "TW"
+  },
+  {
+    "code": "8033",
+    "name": "雷虎",
+    "sector": "其他",
+    "market": "TW"
+  },
+  {
+    "code": "6278",
+    "name": "台表科",
+    "sector": "光電業",
+    "market": "TW"
+  },
+  {
+    "code": "2377",
+    "name": "微星",
+    "sector": "電腦及週邊",
+    "market": "TW"
+  },
+  {
+    "code": "6770",
+    "name": "力積電",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6902",
+    "name": "GOGOLOOK",
+    "sector": "數位雲端",
+    "market": "TW"
+  },
+  {
+    "code": "6706",
+    "name": "惠特",
+    "sector": "光電業",
+    "market": "TW"
+  },
+  {
+    "code": "6472",
+    "name": "保瑞",
+    "sector": "生技醫療",
+    "market": "TW"
+  },
+  {
+    "code": "4906",
+    "name": "正文",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "2409",
+    "name": "友達",
+    "sector": "光電業",
+    "market": "TW"
+  },
+  {
+    "code": "5269",
+    "name": "祥碩",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "8374",
+    "name": "羅昇",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "00875",
+    "name": "國泰網路資安",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "2337",
+    "name": "旺宏",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "3533",
+    "name": "嘉澤",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "2453",
+    "name": "凌群",
+    "sector": "資訊服務",
+    "market": "TW"
+  },
+  {
+    "code": "6112",
+    "name": "邁達特",
+    "sector": "資訊服務",
+    "market": "TW"
+  },
+  {
+    "code": "4919",
+    "name": "新唐",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6257",
+    "name": "矽格",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6531",
+    "name": "愛普*",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "1795",
+    "name": "美時",
+    "sector": "生技醫療",
+    "market": "TW"
+  },
+  {
+    "code": "8021",
+    "name": "尖點",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "3706",
+    "name": "神達",
+    "sector": "電腦及週邊",
+    "market": "TW"
+  },
+  {
+    "code": "4977",
+    "name": "眾達-KY",
+    "sector": "通信網路",
+    "market": "TW"
+  },
+  {
+    "code": "2542",
+    "name": "興富發",
+    "sector": "建材營造",
+    "market": "TW"
+  },
+  {
+    "code": "6515",
+    "name": "穎崴",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6409",
+    "name": "旭隼",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "3005",
+    "name": "神基",
+    "sector": "電腦及週邊",
+    "market": "TW"
+  },
+  {
+    "code": "3006",
+    "name": "晶豪科",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6215",
+    "name": "和椿",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "1560",
+    "name": "中砂",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "0052",
+    "name": "富邦科技",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "6672",
+    "name": "騰輝電子-KY",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "4916",
+    "name": "事欣科",
+    "sector": "電腦及週邊",
+    "market": "TW"
+  },
+  {
+    "code": "6271",
+    "name": "同欣電",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "00663L",
+    "name": "國泰臺灣加權正2",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "00918",
+    "name": "大華優利高填息30",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "00830",
+    "name": "國泰費城半導體",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "6689",
+    "name": "伊雲谷",
+    "sector": "數位雲端",
+    "market": "TW"
+  },
+  {
+    "code": "2316",
+    "name": "楠梓電",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "6830",
+    "name": "汎銓",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "2254",
+    "name": "巨鎧精密-創",
+    "sector": "汽車工業",
+    "market": "TW"
+  },
+  {
+    "code": "7861",
+    "name": "貝爾威勒",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "00991A",
+    "name": "主動復華未來50",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "9933",
+    "name": "中鼎",
+    "sector": "其他",
+    "market": "TW"
+  },
+  {
+    "code": "8039",
+    "name": "台虹",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "2385",
+    "name": "群光",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "4915",
+    "name": "致伸",
+    "sector": "電子零組件",
+    "market": "TW"
+  },
+  {
+    "code": "00929",
+    "name": "復華台灣科技優息",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "2465",
+    "name": "麗臺",
+    "sector": "電腦及週邊",
+    "market": "TW"
+  },
+  {
+    "code": "7610",
+    "name": "聯友金屬-創",
+    "sector": "綠能環保",
+    "market": "TW"
+  },
+  {
+    "code": "2458",
+    "name": "義隆",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "1402",
+    "name": "遠東新",
+    "sector": "紡織纖維",
+    "market": "TW"
+  },
+  {
+    "code": "2027",
+    "name": "大成鋼",
+    "sector": "鋼鐵工業",
+    "market": "TW"
+  },
+  {
+    "code": "1590",
+    "name": "亞德客-KY",
+    "sector": "電機機械",
+    "market": "TW"
+  },
+  {
+    "code": "00662",
+    "name": "富邦NASDAQ",
+    "sector": "ETF",
+    "market": "TW"
+  },
+  {
+    "code": "5876",
+    "name": "上海商銀",
+    "sector": "金融保險",
+    "market": "TW"
+  },
+  {
+    "code": "6533",
+    "name": "晶心科",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "2645",
+    "name": "長榮航太",
+    "sector": "航運業",
+    "market": "TW"
+  },
+  {
+    "code": "6239",
+    "name": "力成",
+    "sector": "半導體",
+    "market": "TW"
+  },
+  {
+    "code": "6196",
+    "name": "帆宣",
+    "sector": "其他電子",
+    "market": "TW"
+  },
+  {
+    "code": "6443",
+    "name": "元晶",
+    "sector": "光電業",
+    "market": "TW"
+  },
+  {
+    "code": "3105",
+    "name": "穩懋",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6488",
+    "name": "環球晶",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "3529",
+    "name": "力旺",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "3163",
+    "name": "波若威",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "4979",
+    "name": "華星光",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "6245",
+    "name": "立端",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "6182",
+    "name": "合晶",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "3081",
+    "name": "聯亞",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "5483",
+    "name": "中美晶",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "3491",
+    "name": "昇達科",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "3147",
+    "name": "大綜",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "6274",
+    "name": "台燿",
+    "sector": "電子零組件",
+    "market": "TWO"
+  },
+  {
+    "code": "6690",
+    "name": "安碁資訊",
+    "sector": "數位雲端",
+    "market": "TWO"
+  },
+  {
+    "code": "3363",
+    "name": "上詮",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "3374",
+    "name": "精材",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "8099",
+    "name": "大世科",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "3293",
+    "name": "鈊象",
+    "sector": "文化創意",
+    "market": "TWO"
+  },
+  {
+    "code": "6811",
+    "name": "宏碁資訊",
+    "sector": "數位雲端",
+    "market": "TWO"
+  },
+  {
+    "code": "5536",
+    "name": "聖暉*",
+    "sector": "其他電子",
+    "market": "TWO"
+  },
+  {
+    "code": "8069",
+    "name": "元太",
+    "sector": "光電業",
+    "market": "TWO"
+  },
+  {
+    "code": "3260",
+    "name": "威剛",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "1815",
+    "name": "富喬",
+    "sector": "電子零組件",
+    "market": "TWO"
+  },
+  {
+    "code": "6223",
+    "name": "旺矽",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "8358",
+    "name": "金居",
+    "sector": "電子零組件",
+    "market": "TWO"
+  },
+  {
+    "code": "6199",
+    "name": "天品",
+    "sector": "其他",
+    "market": "TWO"
+  },
+  {
+    "code": "3691",
+    "name": "碩禾",
+    "sector": "光電業",
+    "market": "TWO"
+  },
+  {
+    "code": "5490",
+    "name": "同亨",
+    "sector": "電腦及週邊",
+    "market": "TWO"
+  },
+  {
+    "code": "7714",
+    "name": "創泓科技",
+    "sector": "數位雲端",
+    "market": "TWO"
+  },
+  {
+    "code": "5347",
+    "name": "世界",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "8234",
+    "name": "新漢",
+    "sector": "電腦及週邊",
+    "market": "TWO"
+  },
+  {
+    "code": "7717",
+    "name": "萊德光電-KY",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "5289",
+    "name": "宜鼎",
+    "sector": "電腦及週邊",
+    "market": "TWO"
+  },
+  {
+    "code": "6538",
+    "name": "倉和",
+    "sector": "電子零組件",
+    "market": "TWO"
+  },
+  {
+    "code": "8050",
+    "name": "廣積",
+    "sector": "電腦及週邊",
+    "market": "TWO"
+  },
+  {
+    "code": "6907",
+    "name": "雅特力-KY",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6588",
+    "name": "東典光電",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "4953",
+    "name": "緯致",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "3264",
+    "name": "欣銓",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6147",
+    "name": "頎邦",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6221",
+    "name": "晉泰",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "6148",
+    "name": "驊宏資",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "2221",
+    "name": "大甲",
+    "sector": "其他",
+    "market": "TWO"
+  },
+  {
+    "code": "6140",
+    "name": "訊達",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "3680",
+    "name": "家登",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "7767",
+    "name": "仁大資訊",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "6263",
+    "name": "普萊德",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "5475",
+    "name": "德宏",
+    "sector": "電子零組件",
+    "market": "TWO"
+  },
+  {
+    "code": "6752",
+    "name": "叡揚",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "3227",
+    "name": "原相",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6584",
+    "name": "南俊國際",
+    "sector": "電子零組件",
+    "market": "TWO"
+  },
+  {
+    "code": "3441",
+    "name": "聯一光",
+    "sector": "光電業",
+    "market": "TWO"
+  },
+  {
+    "code": "6187",
+    "name": "萬潤",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6146",
+    "name": "耕興",
+    "sector": "其他電子",
+    "market": "TWO"
+  },
+  {
+    "code": "4147",
+    "name": "中裕",
+    "sector": "生技醫療",
+    "market": "TWO"
+  },
+  {
+    "code": "4991",
+    "name": "環宇-KY",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6231",
+    "name": "系微",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "5403",
+    "name": "中菲",
+    "sector": "資訊服務",
+    "market": "TWO"
+  },
+  {
+    "code": "6510",
+    "name": "精測",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6121",
+    "name": "新普",
+    "sector": "電腦及週邊",
+    "market": "TWO"
+  },
+  {
+    "code": "4510",
+    "name": "高鋒",
+    "sector": "電機機械",
+    "market": "TWO"
+  },
+  {
+    "code": "6173",
+    "name": "信昌電",
+    "sector": "電子零組件",
+    "market": "TWO"
+  },
+  {
+    "code": "3234",
+    "name": "光環",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "3558",
+    "name": "神準",
+    "sector": "通信網路",
+    "market": "TWO"
+  },
+  {
+    "code": "6870",
+    "name": "騰雲*",
+    "sector": "數位雲端",
+    "market": "TWO"
+  },
+  {
+    "code": "4749",
+    "name": "新應材",
+    "sector": "半導體",
+    "market": "TWO"
+  },
+  {
+    "code": "6925",
+    "name": "意藍",
+    "sector": "數位雲端",
+    "market": "TWO"
+  },
+  {
+    "code": "8272",
+    "name": "全景軟體",
+    "sector": "資訊服務",
+    "market": "TWO"
+  }
+]
