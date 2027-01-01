@@ -1,3 +1,11 @@
+import {
+  firebaseReady,
+  initCloudSync,
+  signInWithGoogle,
+  signOutGoogle,
+  pushCloudPortfolio,
+} from "./firebase-sync.js";
+
 (() => {
   "use strict";
 
@@ -18,6 +26,8 @@
     positions: [],
     closed: [],
     settings: { capital: 1000000, riskPct: 1.0 },
+    user: null,
+    cloudReady: false,
     activeDetailCode: null,
     chartState: null,
   };
@@ -70,23 +80,107 @@
       .replace(/"/g, "&quot;");
   }
 
+  // ---------- Toast & Auth UI ----------
+  let toastTimer = 0;
+  function showToast(message, type = "info") {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = message;
+    el.className = `toast toast-${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.add("hidden");
+    }, 3600);
+  }
+
+  function updateSyncStatus(text) {
+    const el = $("#cloudSyncStatus");
+    if (el) el.textContent = text;
+  }
+
+  function renderAuthUI(user) {
+    const signInBtn = $("#googleSignInBtn");
+    const userChip = $("#userChip");
+    const avatar = $("#userAvatar");
+    const userName = $("#userName");
+    const banner = $("#portfolioCloudBanner");
+    const bannerText = $("#portfolioCloudText");
+    const bannerBtn = $("#portfolioGoogleSignInBtn");
+
+    if (user) {
+      signInBtn?.classList.add("hidden");
+      userChip?.classList.remove("hidden");
+      if (userName) userName.textContent = user.displayName || user.email || "Google 用戶";
+      if (avatar) {
+        if (user.photoURL) {
+          avatar.src = user.photoURL;
+          avatar.classList.remove("hidden");
+        } else {
+          avatar.classList.add("hidden");
+        }
+      }
+      if (banner) banner.classList.add("is-signed-in");
+      if (bannerText) {
+        bannerText.innerHTML = `☁️ 已登入 <strong>${escapeHtml(user.displayName || user.email)}</strong> 的專屬雲端空間，每次新增買進、加倉或結案都會自動跨裝置即時同步。`;
+      }
+      bannerBtn?.classList.add("hidden");
+    } else {
+      signInBtn?.classList.remove("hidden");
+      if (signInBtn) signInBtn.disabled = !firebaseReady;
+      userChip?.classList.add("hidden");
+      if (banner) banner.classList.remove("is-signed-in");
+      if (bannerText) {
+        bannerText.innerHTML =
+          "☁️ 目前為<strong>訪客本機模式</strong>。使用 Google 登入後，每位使用者都能把自己的買進、加倉與停損紀錄儲存在專屬雲端帳號，換手機或電腦也能同步查看！";
+      }
+      bannerBtn?.classList.remove("hidden");
+      if (bannerBtn) bannerBtn.disabled = !firebaseReady;
+    }
+  }
+
   // ---------- Persistence ----------
-  function loadLocalState() {
+  function readGuestStorage() {
+    let positions = [];
+    let closed = [];
+    let settings = { capital: 1000000, riskPct: 1.0 };
     try {
       const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.positions) || "[]");
-      if (Array.isArray(p)) state.positions = p;
+      if (Array.isArray(p)) positions = p;
     } catch (_) {}
     try {
       const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.closed) || "[]");
-      if (Array.isArray(c)) state.closed = c;
+      if (Array.isArray(c)) closed = c;
     } catch (_) {}
     try {
       const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || "null");
-      if (s && s.capital > 0) state.settings = { capital: Number(s.capital), riskPct: Number(s.riskPct || 1) };
+      if (s && s.capital > 0) settings = { capital: Number(s.capital), riskPct: Number(s.riskPct || 1) };
     } catch (_) {}
+    return { positions, closed, settings };
+  }
+
+  function loadLocalState() {
+    const guest = readGuestStorage();
+    state.positions = guest.positions;
+    state.closed = guest.closed;
+    state.settings = guest.settings;
   }
 
   function saveLocalState() {
+    if (state.user && state.cloudReady) {
+      pushCloudPortfolio(
+        state.user.uid,
+        {
+          positions: state.positions,
+          closed: state.closed,
+          settings: state.settings,
+        },
+        {
+          onSyncStatus: updateSyncStatus,
+          onNotify: showToast,
+        }
+      );
+      return;
+    }
     localStorage.setItem(STORAGE_KEYS.positions, JSON.stringify(state.positions));
     localStorage.setItem(STORAGE_KEYS.closed, JSON.stringify(state.closed));
     localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
@@ -1237,12 +1331,52 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") $$(".modal-backdrop").forEach((b) => b.classList.add("hidden"));
     });
+
+    // Firebase Google Auth buttons
+    $("#googleSignInBtn")?.addEventListener("click", () => signInWithGoogle(showToast));
+    $("#portfolioGoogleSignInBtn")?.addEventListener("click", () => signInWithGoogle(showToast));
+    $("#googleSignOutBtn")?.addEventListener("click", () => signOutGoogle(showToast));
   }
 
   // ---------- Bootstrap ----------
   async function init() {
     loadLocalState();
+    renderAuthUI(null);
     bindEvents();
+
+    initCloudSync({
+      getGuestSnapshot: readGuestStorage,
+      onAuthChange: (user) => {
+        state.user = user;
+        renderAuthUI(user);
+        if (!user) {
+          state.cloudReady = false;
+          loadLocalState();
+          renderKPIs();
+          renderPortfolio();
+          if (state.stocks.length > 0) {
+            $("#calcCapital").value = state.settings.capital;
+            $("#calcRiskPct").value = state.settings.riskPct;
+            renderCalculator();
+          }
+        }
+      },
+      onCloudSnapshot: (cloud) => {
+        state.positions = cloud.positions || [];
+        state.closed = cloud.closed || [];
+        state.settings = cloud.settings || { capital: 1000000, riskPct: 1.0 };
+        state.cloudReady = true;
+        renderKPIs();
+        renderPortfolio();
+        if (state.stocks.length > 0) {
+          $("#calcCapital").value = state.settings.capital;
+          $("#calcRiskPct").value = state.settings.riskPct;
+          renderCalculator();
+        }
+      },
+      onSyncStatus: updateSyncStatus,
+      onNotify: showToast,
+    });
 
     try {
       const resp = await fetch(`./data/stocks.json?t=${Date.now()}`);
