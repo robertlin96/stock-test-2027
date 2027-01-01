@@ -80,6 +80,12 @@ import {
       .replace(/"/g, "&quot;");
   }
 
+  function yahooQuoteUrl(stockOrCode) {
+    const stock = typeof stockOrCode === "string" ? state.stockMap.get(stockOrCode) : stockOrCode;
+    const sym = stock?.symbol || `${stock?.code || stockOrCode}.TW`;
+    return `https://tw.stock.yahoo.com/quote/${encodeURIComponent(sym)}`;
+  }
+
   // ---------- Toast & Auth UI ----------
   let toastTimer = 0;
   function showToast(message, type = "info") {
@@ -441,6 +447,7 @@ import {
             </td>
             <td class="actions-col">
               <div class="row-actions">
+                <a class="btn btn-yahoo btn-sm" href="${yahooQuoteUrl(s)}" target="_blank" rel="noopener noreferrer" data-external="1" title="在 Yahoo 奇摩股市查看 ${escapeHtml(s.code)} ${escapeHtml(s.name)}">Yahoo ↗</a>
                 <button class="btn btn-ghost btn-sm" data-action="detail" data-code="${escapeHtml(s.code)}" type="button">📊 圖表</button>
                 <button class="btn btn-primary btn-sm" data-action="buy" data-code="${escapeHtml(s.code)}" type="button">➕ 追蹤</button>
               </div>
@@ -508,7 +515,10 @@ import {
                   <div class="pos-title">${escapeHtml(pos.code)} ${escapeHtml(pos.name)}</div>
                   <div class="pos-sub">第 ${ev.unitCount} / ${ev.maxUnits} 倉・進場 N = ${fmtPrice(ev.entryN)}・${ev.exitChannelLabel}出場</div>
                 </div>
-                <button class="btn btn-ghost btn-sm" data-pos-detail="${escapeHtml(pos.code)}" type="button">📊 看圖</button>
+                <div class="pos-top-actions">
+                  <a class="btn btn-yahoo btn-sm" href="${yahooQuoteUrl(pos.code)}" target="_blank" rel="noopener noreferrer" title="在 Yahoo 奇摩股市查看 ${escapeHtml(pos.code)}">Yahoo ↗</a>
+                  <button class="btn btn-ghost btn-sm" data-pos-detail="${escapeHtml(pos.code)}" type="button">📊 看圖</button>
+                </div>
               </div>
 
               <div class="action-banner ${ev.status}">
@@ -628,6 +638,8 @@ import {
     $("#calcNValue").value = stock.n;
     $("#calcCapital").value = state.settings.capital;
     $("#calcRiskPct").value = state.settings.riskPct;
+    const calcYahoo = $("#calcYahooLink");
+    if (calcYahoo) calcYahoo.href = yahooQuoteUrl(stock);
     renderCalculator();
   }
 
@@ -714,6 +726,8 @@ import {
     $("#detailModalTitle").textContent = `${stock.code} ${stock.name}（${stock.sector}）`;
     $("#detailModalSubtitle").textContent =
       `收盤 ${fmtPrice(stock.close)}（${stock.change >= 0 ? "+" : ""}${fmtPrice(stock.change)} / ${fmtPct(stock.changePct)}）｜資料日 ${stock.date}｜${stock.signalLabel}`;
+    const detailYahoo = $("#detailYahooLink");
+    if (detailYahoo) detailYahoo.href = yahooQuoteUrl(stock);
 
     const bt = stock.backtest;
     $("#detailMetrics").innerHTML = `
@@ -1083,6 +1097,7 @@ import {
 
     // Radar table click delegation
     $("#radarTableBody").addEventListener("click", (e) => {
+      if (e.target.closest("a[data-external]")) return;
       const btn = e.target.closest("button[data-action]");
       if (btn) {
         e.stopPropagation();
