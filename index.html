@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>股票測試2027｜台股海龜交易法 20日新高雷達與持倉追蹤</title>
+  <meta name="description" content="台股海龜交易法選股雷達：自動提醒近20日最高點突破標的、評估海龜適合度，並追蹤持倉該咬小虧退場還是順勢加倉。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🐢</div>
+        <div>
+          <h1>股票測試2027</h1>
+          <p class="subtitle">台股海龜交易法・20日新高雷達 &amp; 持倉停損／加倉追蹤</p>
+        </div>
+      </div>
+      <div class="meta-bar">
+        <span class="meta-chip" id="marketDateChip">資料日期：載入中...</span>
+        <button class="btn btn-primary btn-sm" id="quickAddPosBtn">➕ 登錄我的買進</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Summary KPI Strip -->
+    <section class="kpi-grid" aria-label="今日海龜雷達總覽">
+      <button class="kpi-card kpi-hot" data-jump-filter="breakout20" type="button">
+        <div class="kpi-label">🔥 今日突破／創 20 日新高</div>
+        <div class="kpi-value" id="kpiBreakout20">--</div>
+        <div class="kpi-sub">點擊直接篩選突破標的</div>
+      </button>
+      <button class="kpi-card kpi-near" data-jump-filter="near20" type="button">
+        <div class="kpi-label">👀 即將突破（距高點 ≤ 3%）</div>
+        <div class="kpi-value" id="kpiNear20">--</div>
+        <div class="kpi-sub">提前放進觀察雷達</div>
+      </button>
+      <button class="kpi-card kpi-grade" data-jump-filter="topGrade" type="button">
+        <div class="kpi-label">🏆 適合海龜法（S / A 級）</div>
+        <div class="kpi-value" id="kpiTopGrade">--</div>
+        <div class="kpi-sub">近兩年歷史回測評等</div>
+      </button>
+      <button class="kpi-card kpi-alert" id="kpiPortfolioCard" type="button">
+        <div class="kpi-label">🚨 我的持股待處理提醒</div>
+        <div class="kpi-value" id="kpiAlerts">0</div>
+        <div class="kpi-sub" id="kpiAlertsSub">尚無持倉追蹤</div>
+      </button>
+    </section>
+
+    <!-- Portfolio Urgent Action Banner (shown when held stocks hit stop/exit/pyramid) -->
+    <section class="urgent-banner hidden" id="urgentBanner" aria-live="polite"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="主功能分頁">
+      <button class="tab active" data-tab="radar" role="tab" aria-selected="true" type="button">
+        🔥 20日新高雷達
+      </button>
+      <button class="tab" data-tab="portfolio" role="tab" aria-selected="false" type="button">
+        💼 我的投資追蹤 <span class="tab-badge" id="portfolioCountBadge">0</span>
+      </button>
+      <button class="tab" data-tab="calculator" role="tab" aria-selected="false" type="button">
+        🧮 海龜部位計算機
+      </button>
+      <button class="tab" data-tab="guide" role="tab" aria-selected="false" type="button">
+        📖 海龜法則與自動提醒
+      </button>
+    </nav>
+
+    <!-- TAB 1: 20-Day High Radar -->
+    <section class="tab-panel active" id="panel-radar" role="tabpanel">
+      <div class="toolbar">
+        <div class="filter-pills" id="radarFilterPills">
+          <button class="pill active" data-filter="all" type="button">全部標的</button>
+          <button class="pill" data-filter="breakout20" type="button">🔥 突破20日新高</button>
+          <button class="pill" data-filter="near20" type="button">👀 接近突破 (≤3%)</button>
+          <button class="pill" data-filter="breakout55" type="button">🚀 突破55日(系統二)</button>
+          <button class="pill" data-filter="topGrade" type="button">🏆 適合海龜 (S/A級)</button>
+          <button class="pill" data-filter="below10" type="button">⚠️ 跌破10日低點</button>
+        </div>
+        <div class="toolbar-controls">
+          <input type="search" id="searchInput" class="input" placeholder="搜尋代號或名稱（如 2330、台積電）" />
+          <select id="sectorSelect" class="select" aria-label="產業分類">
+            <option value="all">全部族群</option>
+          </select>
+          <select id="sortSelect" class="select" aria-label="排序方式">
+            <option value="signal">預設：訊號與適合度</option>
+            <option value="distHigh20">距 20 日高點最近</option>
+            <option value="suitability">海龜適合度高 → 低</option>
+            <option value="changePct">今日漲跌幅高 → 低</option>
+            <option value="returnPct">回測報酬率高 → 低</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-meta">
+        <span id="tableCountText">顯示 0 檔標的</span>
+        <span class="hint-text">台股慣例：紅漲綠跌｜點選股票列可看 65 日通道圖與回測詳情</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>標的</th>
+              <th class="num">最新收盤</th>
+              <th class="num">20日高點 / 距離</th>
+              <th class="num">10日低點</th>
+              <th class="num">波動 N (ATR)</th>
+              <th>海龜適合度（2年回測）</th>
+              <th>今日狀態</th>
+              <th class="actions-col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="radarTableBody">
+            <tr><td colspan="8" class="empty-cell">載入台股資料中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: My Portfolio Tracker -->
+    <section class="tab-panel" id="panel-portfolio" role="tabpanel">
+      <div class="portfolio-header">
+        <div>
+          <h2>我的投資與操作追蹤</h2>
+          <p class="muted">
+            系統依據你進場時的 <strong>N (20日ATR)</strong> 與每日最新收盤價，自動判斷該
+            <span class="tag-inline tag-stop">咬小虧退場 (-2N)</span>、
+            <span class="tag-inline tag-exit">跌破10日低點出場</span>、
+            <span class="tag-inline tag-add">順勢加倉 (+0.5N)</span> 或
+            <span class="tag-inline tag-hold">安全續抱</span>。
+          </p>
+        </div>
+        <div class="portfolio-actions">
+          <button class="btn btn-primary" id="openAddPosBtn" type="button">➕ 新增買進持倉</button>
+          <button class="btn btn-ghost" id="loadDemoPosBtn" type="button">🧪 載入範例體驗</button>
+          <button class="btn btn-ghost" id="exportPortfolioBtn" type="button">⬇️ 匯出備份</button>
+          <label class="btn btn-ghost file-btn">
+            ⬆️ 匯入備份
+            <input type="file" id="importPortfolioInput" accept=".json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- Account Risk Settings Strip -->
+      <div class="account-strip">
+        <div class="account-field">
+          <label for="globalCapitalInput">總投資本金（新台幣）</label>
+          <input type="number" id="globalCapitalInput" class="input input-sm" value="1000000" min="10000" step="10000" />
+        </div>
+        <div class="account-field">
+          <label for="globalRiskInput">單倉風險比例（%）</label>
+          <input type="number" id="globalRiskInput" class="input input-sm" value="1" min="0.2" max="5" step="0.1" />
+        </div>
+        <div class="account-summary" id="portfolioSummaryStrip"></div>
+      </div>
+
+      <div id="portfolioList" class="portfolio-grid"></div>
+
+      <div class="closed-section" id="closedTradesSection">
+        <div class="closed-header">
+          <h3>📜 已結案交易紀錄（檢視大賺小賠紀律）</h3>
+          <button class="btn btn-ghost btn-sm" id="clearClosedBtn" type="button">清除紀錄</button>
+        </div>
+        <div id="closedTradesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Turtle Position Calculator -->
+    <section class="tab-panel" id="panel-calculator" role="tabpanel">
+      <div class="calc-layout">
+        <div class="card">
+          <h2>🧮 海龜部位與金字塔加倉計算機</h2>
+          <p class="muted">輸入你的總資金與欲買進的台股，系統自動依 <strong>N 值 (20日ATR)</strong> 計算單倉建議股數、初始 2N 停損，以及第 2～4 倉的加碼點位。</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="calcStockSelect">選擇台股標的</label>
+              <select id="calcStockSelect" class="select"></select>
+            </div>
+            <div class="form-group">
+              <label for="calcCapital">總投資資金（元）</label>
+              <input type="number" id="calcCapital" class="input" value="1000000" min="10000" step="10000" />
+            </div>
+            <div class="form-group">
+              <label for="calcRiskPct">單筆最大風險（% 本金，海龜預設 1%～2%）</label>
+              <input type="number" id="calcRiskPct" class="input" value="1" min="0.2" max="5" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label for="calcEntryPrice">預計進場價格（元）</label>
+              <input type="number" id="calcEntryPrice" class="input" step="0.05" />
+            </div>
+            <div class="form-group">
+              <label for="calcNValue">波動值 N（20日ATR，元）</label>
+              <input type="number" id="calcNValue" class="input" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="calcMaxUnits">最大加倉單位（海龜標準為 4 倉）</label>
+              <select id="calcMaxUnits" class="select">
+                <option value="1">1 倉（不加碼）</option>
+                <option value="2">2 倉</option>
+                <option value="3">3 倉</option>
+                <option value="4" selected>4 倉（海龜標準）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="calc-actions">
+            <button class="btn btn-primary" id="calcToPortfolioBtn" type="button">➕ 直接用此試算新增持倉</button>
+          </div>
+        </div>
+
+        <div class="card" id="calcResultCard">
+          <h3>📊 試算結果與 1～4 倉加碼藍圖</h3>
+          <div id="calcResultBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Guide & Automation -->
+    <section class="tab-panel" id="panel-guide" role="tabpanel">
+      <div class="guide-grid">
+        <div class="card">
+          <h2>🐢 海龜交易法操作 SOP</h2>
+          <ol class="guide-list">
+            <li>
+              <strong>進場（突破近 20 日最高點）</strong><br />
+              當收盤價突破過去 20 個交易日的最高價，代表上漲趨勢可能展開，買進 <strong>第 1 倉</strong>。搭配本站「S / A 級適合度」可過濾常假突破的盤整股。
+            </li>
+            <li>
+              <strong>決定買幾股（風險固定 1%）</strong><br />
+              <code>單倉股數 = (總資金 × 1%) ÷ (2 × N)</code>（嚴謹版，確保觸及 2N 停損時最多只虧總資金的 1%；或經典海龜 <code>1% ÷ N</code> 代表 2N 停損虧損 2%）。本站計算機同時清楚呈現實際最大虧損金額。
+            </li>
+            <li>
+              <strong>咬小虧退場（嚴格 2N 停損）</strong><br />
+              買進後若不如預期，股價跌破 <code>最新買進價 − 2N</code> 時無條件停損出場，絕不凹單攤平。
+            </li>
+            <li>
+              <strong>順勢加倉（每漲 +0.5N 加 1 倉）</strong><br />
+              股價往有利方向每上漲 <code>0.5N</code>，加碼 1 個單位（最多 4 倉）。<strong>關鍵紀律：每次加倉後，全部倉位的停損線必須同步上移到「最新進場價 − 2N」</strong>，讓獲利越滾越大、風險越鎖越小。
+            </li>
+            <li>
+              <strong>趨勢結束停利（跌破 10 日低點）</strong><br />
+              若未觸及 2N 停損，就一路抱著吃大波段，直到收盤跌破 <strong>近 10 日最低點</strong>（系統二為 20 日低點）才全數出場。
+            </li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h2>🤖 每日盤後自動更新與手機推播</h2>
+          <p class="muted">
+            本網站部署在 GitHub Pages，已內建 GitHub Actions 排程（<code>.github/workflows/update-stocks.yml</code>）：
+          </p>
+          <ul class="guide-list">
+            <li><strong>全自動盤後更新</strong>：每週一至週五台灣時間 14:35 自動抓取最新台股日 K，重算 20 日高點、N 值與回測分數。</li>
+            <li><strong>新增自選追蹤股</strong>：在 GitHub 編輯 <code>data/watchlist.json</code> 加入任何台股代號（上市 <code>TW</code> / 上櫃 <code>TWO</code>），執行一次 Actions 就會自動納管。</li>
+            <li><strong>免費手機自動提醒（Discord / Telegram）</strong>：在 GitHub 專案的 <code>Settings → Secrets and variables → Actions</code> 加入 <code>DISCORD_WEBHOOK_URL</code>，或 <code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_CHAT_ID</code>，每天收盤更新完就會直接把「今日 20 日新高清單」推播到你的手機！</li>
+          </ul>
+          <div class="disclaimer-box">
+            ⚠️ <strong>免責聲明</strong>：本網站所有價格資料、海龜回測績效與操作燈號僅供量化策略研究與個人交易紀律輔助參考，不構成任何投資建議；歷史回測不代表未來獲利，投資人應自行評估風險。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>股票測試2027｜台股海龜交易法追蹤網站</span>
+      <span id="footerUpdated">更新時間：--</span>
+    </div>
+  </footer>
+
+  <!-- Stock Detail Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailModalTitle">--</h2>
+          <p class="muted" id="detailModalSubtitle">--</p>
+        </div>
+        <button class="icon-btn" data-close-modal="detailModal" aria-label="關閉" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="chart-card">
+          <div class="chart-legend">
+            <span><i class="dot dot-price"></i>收盤價 / K線</span>
+            <span><i class="dot dot-high20"></i>20日高點（進場線）</span>
+            <span><i class="dot dot-low10"></i>10日低點（出場線）</span>
+            <span class="chart-hover-info" id="chartHoverInfo">移動游標查看每日價位</span>
+          </div>
+          <canvas id="stockChartCanvas" width="760" height="290"></canvas>
+        </div>
+
+        <div class="detail-metrics" id="detailMetrics"></div>
+        <div class="verdict-box" id="detailVerdict"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="detailToCalcBtn" type="button">🧮 帶入部位計算機</button>
+        <button class="btn btn-primary" id="detailAddPosBtn" type="button">➕ 買進並加入追蹤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Position Modal -->
+  <div class="modal-backdrop hidden" id="addPosModal" role="dialog" aria-modal="true" aria-labelledby="addPosModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="addPosModalTitle">➕ 登錄買進持倉（開始追蹤）</h2>
+        <button class="icon-btn" data-close-modal="addPosModal" aria-label="關閉" type="button">✕</button>
+      </div>
+      <form id="addPosForm" class="modal-body">
+        <div class="form-group">
+          <label for="posStockSelect">選擇股票</label>
+          <select id="posStockSelect" class="select" required></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="posEntryPrice">實際買進價（元）</label>
+            <input type="number" id="posEntryPrice" class="input" step="0.01" min="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="posShares">買進股數（1張=1000股）</label>
+            <div class="input-with-btn">
+              <input type="number" id="posShares" class="input" step="1" min="1" required />
+              <button type="button" class="btn btn-ghost btn-sm" id="autoSizePosBtn" title="依總本金與單倉風險自動計算海龜建議股數">自動試算</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="posEntryN">進場時 N 值（20日ATR）</label>
+            <input type="number" id="posEntryN" class="input" step="0.01" min="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="posEntryDate">買進日期</label>
+            <input type="date" id="posEntryDate" class="input" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="posSystem">出場規則</label>
+            <select id="posSystem" class="select">
+              <option value="S1" selected>系統一：跌破 10 日低點出場</option>
+              <option value="S2">系統二：跌破 20 日低點出場</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="posMaxUnits">最大允許倉數</label>
+            <select id="posMaxUnits" class="select">
+              <option value="2">2 倉</option>
+              <option value="3">3 倉</option>
+              <option value="4" selected>4 倉（標準）</option>
+            </select>
+          </div>
+        </div>
+        <div class="preview-box" id="addPosPreview"></div>
+        <div class="modal-footer modal-footer-inline">
+          <button type="button" class="btn btn-ghost" data-close-modal="addPosModal">取消</button>
+          <button type="submit" class="btn btn-primary">儲存並開始追蹤</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pyramid (Add Unit) Modal -->
+  <div class="modal-backdrop hidden" id="pyramidModal" role="dialog" aria-modal="true" aria-labelledby="pyramidModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="pyramidModalTitle">⬆️ 執行海龜順勢加倉</h2>
+        <button class="icon-btn" data-close-modal="pyramidModal" aria-label="關閉" type="button">✕</button>
+      </div>
+      <form id="pyramidForm" class="modal-body">
+        <input type="hidden" id="pyrPosId" />
+        <div class="preview-box" id="pyrContextBox"></div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="pyrPrice">本次加倉買進價（元）</label>
+            <input type="number" id="pyrPrice" class="input" step="0.01" min="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="pyrShares">本次加倉股數</label>
+            <input type="number" id="pyrShares" class="input" step="1" min="1" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pyrDate">加倉日期</label>
+          <input type="date" id="pyrDate" class="input" required />
+        </div>
+        <div class="preview-box" id="pyrNewStopPreview"></div>
+        <div class="modal-footer modal-footer-inline">
+          <button type="button" class="btn btn-ghost" data-close-modal="pyramidModal">取消</button>
+          <button type="submit" class="btn btn-success">確認加倉並上移停損線</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Close Position Modal -->
+  <div class="modal-backdrop hidden" id="closePosModal" role="dialog" aria-modal="true" aria-labelledby="closePosModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="closePosModalTitle">✅ 結案賣出持倉</h2>
+        <button class="icon-btn" data-close-modal="closePosModal" aria-label="關閉" type="button">✕</button>
+      </div>
+      <form id="closePosForm" class="modal-body">
+        <input type="hidden" id="closePosId" />
+        <div class="preview-box" id="closePosContext"></div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="closePrice">實際賣出價（元）</label>
+            <input type="number" id="closePrice" class="input" step="0.01" min="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="closeReason">出場原因</label>
+            <select id="closeReason" class="select">
+              <option value="2N停損（咬小虧退場）">2N 停損（咬小虧退場）</option>
+              <option value="跌破10日低點（趨勢結束停利）">跌破 10 日低點（趨勢結束）</option>
+              <option value="手動調整／提前獲利了結">手動調整／提前獲利了結</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer modal-footer-inline">
+          <button type="button" class="btn btn-ghost" data-close-modal="closePosModal">取消</button>
+          <button type="submit" class="btn btn-primary">確認結案並寫入紀錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

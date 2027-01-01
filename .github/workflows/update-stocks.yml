@@ -1,0 +1,41 @@
+name: 每日更新台股海龜資料
+
+on:
+  schedule:
+    # 台灣時間週一至週五 14:35 (UTC 06:35)，於台股收盤後自動更新
+    - cron: "35 6 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Taiwan stocks & run Turtle analysis
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/fetch_stocks.py
+
+      - name: Commit updated stocks.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stocks.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Taiwan stock Turtle data ($(date -u +'%Y-%m-%d'))"
+            git push
+          else
+            echo "No data changes to commit."
+          fi
