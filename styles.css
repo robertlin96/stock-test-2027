@@ -1214,17 +1214,18 @@ body {
 }
 
 .btn-yahoo {
-  background: rgba(139, 92, 246, 0.16);
-  color: #ddd6fe;
-  border: 1px solid rgba(167, 139, 250, 0.36);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.82), rgba(168, 85, 247, 0.76));
+  color: #ffffff;
+  border: 1px solid rgba(216, 180, 254, 0.68);
   text-decoration: none;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .btn-yahoo:hover {
-  background: rgba(139, 92, 246, 0.28);
-  border-color: rgba(196, 181, 253, 0.65);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.95), rgba(192, 132, 252, 0.9));
+  border-color: #e9d5ff;
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
   color: #ffffff;
 }
 
