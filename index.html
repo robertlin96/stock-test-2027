@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>股票測試2027｜台股海龜交易法 20日新高雷達與持倉追蹤</title>
   <meta name="description" content="台股海龜交易法選股雷達：自動提醒近20日最高點突破標的、評估海龜適合度，並追蹤持倉該咬小虧退場還是順勢加倉。" />
-  <link rel="stylesheet" href="styles.css?v=20270101f" />
+  <link rel="stylesheet" href="styles.css?v=20270101g" />
 </head>
 <body>
   <!-- Figma MCP Exported Background + Live Glowing Wave Shader Layer -->
@@ -83,7 +83,10 @@
         🔥 20日新高雷達
       </button>
       <button class="tab" data-tab="portfolio" role="tab" aria-selected="false" type="button">
-        💼 我的投資追蹤 <span class="tab-badge" id="portfolioCountBadge">0</span>
+        💼 我的真正投資 <span class="tab-badge" id="portfolioCountBadge">0</span>
+      </button>
+      <button class="tab" data-tab="watchlist" role="tab" aria-selected="false" type="button">
+        👀 持續追蹤區 <span class="tab-badge tab-badge-watch" id="watchlistTabBadge">0</span>
       </button>
       <button class="tab" data-tab="calculator" role="tab" aria-selected="false" type="button">
         🧮 海龜部位計算機
@@ -145,13 +148,13 @@
       </div>
     </section>
 
-    <!-- TAB 2: My Portfolio Tracker -->
+    <!-- TAB 2: My Actual Investments -->
     <section class="tab-panel" id="panel-portfolio" role="tabpanel">
       <div class="portfolio-header">
         <div>
-          <h2>我的投資與操作追蹤</h2>
+          <h2>💼 我的真正投資（實際買進持倉）</h2>
           <p class="muted">
-            系統依據你進場時的 <strong>N (20日ATR)</strong> 與每日最新收盤價，自動判斷該
+            只放你已實際買進的股票。系統依據進場時的 <strong>N (20日ATR)</strong> 與每日最新收盤價，自動提醒該
             <span class="tag-inline tag-stop">咬小虧退場 (-2N)</span>、
             <span class="tag-inline tag-exit">跌破10日低點出場</span>、
             <span class="tag-inline tag-add">順勢加倉 (+0.5N)</span> 或
@@ -172,7 +175,7 @@
       <!-- Cloud Sync Banner inside Portfolio -->
       <div class="cloud-banner" id="portfolioCloudBanner">
         <div class="cloud-banner-text" id="portfolioCloudText">
-          ☁️ 目前為<strong>訪客本機模式</strong>。使用 Google 登入後，每位使用者都能把自己的買進、加倉與停損紀錄儲存在專屬雲端帳號，換手機或電腦也能同步查看！
+          ☁️ 目前為<strong>訪客本機模式</strong>。使用 Google 登入後，每位使用者都能把自己的買進、加倉、停損與持續追蹤紀錄儲存在專屬雲端帳號，換手機或電腦也能同步查看！
         </div>
         <button class="btn btn-google btn-sm" id="portfolioGoogleSignInBtn" type="button">Google 登入同步</button>
       </div>
@@ -192,21 +195,6 @@
 
       <div id="portfolioList" class="portfolio-grid"></div>
 
-      <!-- Continuous Watchlist Section (Compare daily price vs added date price) -->
-      <div class="watchlist-section" id="watchlistSection">
-        <div class="watchlist-header">
-          <div>
-            <h3>👀 持續追蹤區（每日股價 vs. 放入日基準價） <span class="tab-badge" id="watchlistCountBadge">0</span></h3>
-            <p class="muted" style="margin:4px 0 0;">把有興趣的個股先放進來，系統會鎖定放入當天的收盤價當作基準，每天打開都能追蹤它的漲跌變化與是否接近突破點。</p>
-          </div>
-          <div class="watchlist-add-bar">
-            <select id="watchlistQuickSelect" class="select select-sm" aria-label="選擇要加入持續追蹤的個股"></select>
-            <button class="btn btn-watch btn-sm" id="watchlistQuickAddBtn" type="button">👀 加入今日基準</button>
-          </div>
-        </div>
-        <div id="watchlistGrid" class="watchlist-grid"></div>
-      </div>
-
       <div class="closed-section" id="closedTradesSection">
         <div class="closed-header">
           <h3>📜 已結案交易紀錄（檢視大賺小賠紀律）</h3>
@@ -214,6 +202,33 @@
         </div>
         <div id="closedTradesList"></div>
       </div>
+    </section>
+
+    <!-- TAB 3: Continuous Watchlist (Separate from actual bought stocks) -->
+    <section class="tab-panel" id="panel-watchlist" role="tabpanel">
+      <div class="portfolio-header">
+        <div>
+          <h2>👀 持續追蹤區（觀察名單・每日與放入日股價比較）</h2>
+          <p class="muted">
+            這裡專放<strong>有興趣但尚未買進</strong>的個股。放進去時會鎖定當天的收盤價當作比較基準，之後每天打開都能直接對照漲跌變化；確定要買時可一鍵轉入「💼 我的真正投資」。
+          </p>
+        </div>
+        <div class="watchlist-add-bar">
+          <select id="watchlistQuickSelect" class="select select-sm" aria-label="選擇要加入持續追蹤的個股"></select>
+          <button class="btn btn-watch btn-sm" id="watchlistQuickAddBtn" type="button">👀 加入今日基準</button>
+        </div>
+      </div>
+
+      <div class="cloud-banner" id="watchlistCloudBanner">
+        <div class="cloud-banner-text" id="watchlistCloudText">
+          ☁️ 目前為<strong>訪客本機模式</strong>。登入 Google 後，你的持續追蹤名單也會自動跨裝置雲端同步。
+        </div>
+        <button class="btn btn-google btn-sm" id="watchlistGoogleSignInBtn" type="button">Google 登入同步</button>
+      </div>
+
+      <div class="account-strip watchlist-summary-strip" id="watchlistSummaryStrip"></div>
+
+      <div id="watchlistGrid" class="watchlist-grid"></div>
     </section>
 
     <!-- TAB 3: Turtle Position Calculator -->
@@ -550,7 +565,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="figma-bg-shader.js?v=20270101f"></script>
-  <script type="module" src="app.js?v=20270101f"></script>
+  <script src="figma-bg-shader.js?v=20270101g"></script>
+  <script type="module" src="app.js?v=20270101g"></script>
 </body>
 </html>

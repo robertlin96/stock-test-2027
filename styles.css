@@ -1352,6 +1352,23 @@ body {
   box-shadow: none;
 }
 
+.tab-badge-watch {
+  background: #059669;
+}
+
+.watchlist-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 14px;
+}
+
+.watchlist-summary-strip strong {
+  display: block;
+  font-size: 1.15rem;
+  margin-top: 2px;
+}
+
 .watchlist-section {
   margin-top: 26px;
   background: var(--bg-card);
@@ -1654,7 +1671,7 @@ body {
 }
 
 @media (max-width: 640px) {
-  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .kpi-grid, .watchlist-summary-strip { grid-template-columns: 1fr 1fr; }
   .form-grid, .form-row-2, .calc-kpi-row { grid-template-columns: 1fr; }
   .portfolio-grid, .watchlist-grid { grid-template-columns: 1fr; }
   .account-summary { margin-left: 0; }

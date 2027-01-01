@@ -4,7 +4,7 @@ import {
   signInWithGoogle,
   signOutGoogle,
   pushCloudPortfolio,
-} from "./firebase-sync.js?v=20270101f";
+} from "./firebase-sync.js?v=20270101g";
 
 (() => {
   "use strict";
@@ -114,6 +114,9 @@ import {
     const banner = $("#portfolioCloudBanner");
     const bannerText = $("#portfolioCloudText");
     const bannerBtn = $("#portfolioGoogleSignInBtn");
+    const watchBanner = $("#watchlistCloudBanner");
+    const watchBannerText = $("#watchlistCloudText");
+    const watchBannerBtn = $("#watchlistGoogleSignInBtn");
 
     if (user) {
       signInBtn?.classList.add("hidden");
@@ -132,6 +135,11 @@ import {
         bannerText.innerHTML = `☁️ 已登入 <strong>${escapeHtml(user.displayName || user.email)}</strong> 的專屬雲端空間，每次新增買進、加倉或結案都會自動跨裝置即時同步。`;
       }
       bannerBtn?.classList.add("hidden");
+      if (watchBanner) watchBanner.classList.add("is-signed-in");
+      if (watchBannerText) {
+        watchBannerText.innerHTML = `☁️ 已登入 <strong>${escapeHtml(user.displayName || user.email)}</strong>，持續追蹤名單已與雲端即時同步。`;
+      }
+      watchBannerBtn?.classList.add("hidden");
     } else {
       signInBtn?.classList.remove("hidden");
       if (signInBtn) signInBtn.disabled = !firebaseReady;
@@ -139,10 +147,17 @@ import {
       if (banner) banner.classList.remove("is-signed-in");
       if (bannerText) {
         bannerText.innerHTML =
-          "☁️ 目前為<strong>訪客本機模式</strong>。使用 Google 登入後，每位使用者都能把自己的買進、加倉與停損紀錄儲存在專屬雲端帳號，換手機或電腦也能同步查看！";
+          "☁️ 目前為<strong>訪客本機模式</strong>。使用 Google 登入後，每位使用者都能把自己的買進、加倉、停損與持續追蹤紀錄儲存在專屬雲端帳號，換手機或電腦也能同步查看！";
       }
       bannerBtn?.classList.remove("hidden");
       if (bannerBtn) bannerBtn.disabled = !firebaseReady;
+      if (watchBanner) watchBanner.classList.remove("is-signed-in");
+      if (watchBannerText) {
+        watchBannerText.innerHTML =
+          "☁️ 目前為<strong>訪客本機模式</strong>。登入 Google 後，你的持續追蹤名單也會自動跨裝置雲端同步。";
+      }
+      watchBannerBtn?.classList.remove("hidden");
+      if (watchBannerBtn) watchBannerBtn.disabled = !firebaseReady;
     }
   }
 
@@ -642,15 +657,38 @@ import {
   }
 
   function renderWatchlist() {
-    const badge = $("#watchlistCountBadge");
-    if (badge) badge.textContent = String(state.watchlist.length);
+    const tabBadge = $("#watchlistTabBadge");
+    if (tabBadge) tabBadge.textContent = String(state.watchlist.length);
     const grid = $("#watchlistGrid");
+    const summaryEl = $("#watchlistSummaryStrip");
     if (!grid) return;
+
+    // Summary stats across continuous watchlist
+    let upCnt = 0;
+    let downCnt = 0;
+    let breakoutCnt = 0;
+    state.watchlist.forEach((item) => {
+      const s = state.stockMap.get(item.code);
+      const latest = s ? s.close : Number(item.basePrice || 0);
+      const diff = latest - Number(item.basePrice || 0);
+      if (diff > 0) upCnt++;
+      else if (diff < 0) downCnt++;
+      if (s?.is20dBreakout) breakoutCnt++;
+    });
+
+    if (summaryEl) {
+      summaryEl.innerHTML = `
+        <div><span class="muted">持續追蹤個股</span><strong>${state.watchlist.length} 檔</strong></div>
+        <div><span class="muted">較放入日上漲</span><strong class="up">${upCnt} 檔</strong></div>
+        <div><span class="muted">較放入日下跌</span><strong class="down">${downCnt} 檔</strong></div>
+        <div><span class="muted">今日突破 20 日新高</span><strong style="color:#fbbf24">${breakoutCnt} 檔</strong></div>
+      `;
+    }
 
     if (state.watchlist.length === 0) {
       grid.innerHTML = `
         <div class="watch-empty">
-          目前還沒有持續追蹤的個股。你可以點開任一股票的「📊 圖表」按右下角 <strong>「👀 加入持續追蹤」</strong>，或從右上方選單直接加入，系統就會以當天收盤價為基準每天自動比較漲跌！
+          目前還沒有持續追蹤的個股。你可以點開任一股票的「📊 圖表」按右下角 <strong>「👀 加入持續追蹤（今日基準）」</strong>，或從右上方選單直接加入，系統就會以當天收盤價為基準每天自動比較漲跌！
         </div>
       `;
       return;
@@ -1481,8 +1519,7 @@ import {
       const already = state.watchlist.some((w) => w.code === code);
       if (already) {
         closeModal("detailModal");
-        switchTab("portfolio");
-        $("#watchlistSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        switchTab("watchlist");
       } else {
         addToWatchlist(code, false);
       }
@@ -1750,6 +1787,7 @@ import {
     // Firebase Google Auth buttons
     $("#googleSignInBtn")?.addEventListener("click", () => signInWithGoogle(showToast));
     $("#portfolioGoogleSignInBtn")?.addEventListener("click", () => signInWithGoogle(showToast));
+    $("#watchlistGoogleSignInBtn")?.addEventListener("click", () => signInWithGoogle(showToast));
     $("#googleSignOutBtn")?.addEventListener("click", () => signOutGoogle(showToast));
   }
 
