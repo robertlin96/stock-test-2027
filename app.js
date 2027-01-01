@@ -4,7 +4,7 @@ import {
   signInWithGoogle,
   signOutGoogle,
   pushCloudPortfolio,
-} from "./firebase-sync.js";
+} from "./firebase-sync.js?v=20270101e";
 
 (() => {
   "use strict";
@@ -956,6 +956,8 @@ import {
     $("#posEntryN").value = nVal;
     syncSharesToLotInputs("pos", shares);
     $("#posBudgetInput").value = "";
+    const hintEl = $("#posBudgetHint");
+    if (hintEl) hintEl.textContent = "輸入金額或點選下方快捷金額，將依買進價自動換算可買股數";
     $("#posEntryDate").value = todayStr();
     updateAddPosPreview();
     openModal("addPosModal");
@@ -1338,20 +1340,46 @@ import {
       }
       updateAddPosPreview();
     });
+    const updateBudgetHint = () => {
+      const hintEl = $("#posBudgetHint");
+      if (!hintEl) return;
+      const price = Number($("#posEntryPrice").value || 0);
+      const budget = Number($("#posBudgetInput").value || 0);
+      if (budget > 0 && price > 0) {
+        const estShares = calcSharesByBudget(budget, price);
+        hintEl.textContent =
+          estShares > 0
+            ? `💡 預算 NT$ ${fmtInt(budget)} 依買進價 ${fmtPrice(price)} 約可買 ${fmtLots(estShares)}（${fmtInt(estShares)} 股）`
+            : `⚠️ 預算 NT$ ${fmtInt(budget)} 低於 1 股價格（${fmtPrice(price)}）`;
+      } else {
+        hintEl.textContent = "輸入金額或點選下方快捷金額，將依買進價自動換算可買股數";
+      }
+    };
     const applyPosBudget = (budgetVal) => {
       const price = Number($("#posEntryPrice").value || 0);
-      const budget = Number(budgetVal || $("#posBudgetInput").value || 0);
-      if (budget <= 0 || price <= 0) return;
+      const budget = Number(budgetVal !== undefined ? budgetVal : $("#posBudgetInput").value || 0);
+      if (price <= 0) {
+        showToast("請先輸入有效的買進價再換算零股。", "error");
+        return;
+      }
+      if (budget <= 0) {
+        showToast("請先輸入預計投入金額（例如 10000），或點下方 5千／1萬 快捷鍵。", "error");
+        $("#posBudgetInput")?.focus();
+        return;
+      }
       $("#posBudgetInput").value = budget;
       const shares = calcSharesByBudget(budget, price);
+      updateBudgetHint();
       if (shares <= 0) {
         showToast(`預算 NT$ ${fmtInt(budget)} 不足以購買 1 股（現價 ${fmtPrice(price)}）。`, "error");
         return;
       }
       syncSharesToLotInputs("pos", shares);
       updateAddPosPreview();
+      showToast(`已依預算 NT$ ${fmtInt(budget)} 換算為 ${fmtLots(shares)}（共 ${fmtInt(shares)} 股）`, "success");
     };
     $("#posCalcBudgetBtn").addEventListener("click", () => applyPosBudget());
+    $("#posBudgetInput").addEventListener("input", updateBudgetHint);
     $("#posBudgetInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -1364,7 +1392,10 @@ import {
       applyPosBudget(Number(btn.dataset.budget));
     });
     ["#posEntryPrice", "#posEntryN"].forEach((id) => {
-      $(id).addEventListener("input", updateAddPosPreview);
+      $(id).addEventListener("input", () => {
+        updateBudgetHint();
+        updateAddPosPreview();
+      });
     });
     $("#addPosForm").addEventListener("submit", (e) => {
       e.preventDefault();

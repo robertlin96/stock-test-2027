@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>股票測試2027｜台股海龜交易法 20日新高雷達與持倉追蹤</title>
   <meta name="description" content="台股海龜交易法選股雷達：自動提醒近20日最高點突破標的、評估海龜適合度，並追蹤持倉該咬小虧退場還是順勢加倉。" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20270101e" />
 </head>
 <body>
   <!-- Figma MCP Exported Background + Live Glowing Wave Shader Layer -->
@@ -377,8 +377,8 @@
               <input type="number" id="posLots" class="input input-sm" step="1" min="0" value="0" />
             </div>
             <div class="form-group">
-              <label for="posOddShares">零股（1～999股）</label>
-              <input type="number" id="posOddShares" class="input input-sm" step="1" min="0" max="999" value="0" />
+              <label for="posOddShares">零股（股）</label>
+              <input type="number" id="posOddShares" class="input input-sm" step="1" min="0" value="0" />
             </div>
           </div>
           <div class="quick-chips" id="posOddQuickBtns">
@@ -388,7 +388,7 @@
             <button type="button" class="chip-btn" data-odd-add="100">+100股</button>
             <button type="button" class="chip-btn" data-odd-add="200">+200股</button>
             <button type="button" class="chip-btn" data-odd-add="500">+500股</button>
-            <button type="button" class="chip-btn" data-odd-action="clear">歸零</button>
+            <button type="button" class="chip-btn chip-btn-clear" data-odd-action="clear">歸零</button>
           </div>
           <div class="budget-calc-row">
             <label for="posBudgetInput">💰 用預算反算可買零股（NT$）</label>
@@ -396,12 +396,13 @@
               <input type="number" id="posBudgetInput" class="input input-sm" placeholder="例如輸入 10000" min="100" step="1000" />
               <button type="button" class="btn btn-primary btn-sm" id="posCalcBudgetBtn">換算零股</button>
             </div>
+            <div class="budget-hint" id="posBudgetHint">輸入金額或點選下方快捷金額，將依買進價自動換算可買股數</div>
             <div class="quick-chips" id="posBudgetQuickBtns">
-              <button type="button" class="chip-btn" data-budget="5000">5千</button>
-              <button type="button" class="chip-btn" data-budget="10000">1萬</button>
-              <button type="button" class="chip-btn" data-budget="30000">3萬</button>
-              <button type="button" class="chip-btn" data-budget="50000">5萬</button>
-              <button type="button" class="chip-btn" data-budget="100000">10萬</button>
+              <button type="button" class="chip-btn chip-btn-budget" data-budget="5000">5千</button>
+              <button type="button" class="chip-btn chip-btn-budget" data-budget="10000">1萬</button>
+              <button type="button" class="chip-btn chip-btn-budget" data-budget="30000">3萬</button>
+              <button type="button" class="chip-btn chip-btn-budget" data-budget="50000">5萬</button>
+              <button type="button" class="chip-btn chip-btn-budget" data-budget="100000">10萬</button>
             </div>
           </div>
         </div>
@@ -472,8 +473,8 @@
               <input type="number" id="pyrLots" class="input input-sm" step="1" min="0" value="0" />
             </div>
             <div class="form-group">
-              <label for="pyrOddShares">零股（1～999股）</label>
-              <input type="number" id="pyrOddShares" class="input input-sm" step="1" min="0" max="999" value="0" />
+              <label for="pyrOddShares">零股（股）</label>
+              <input type="number" id="pyrOddShares" class="input input-sm" step="1" min="0" value="0" />
             </div>
           </div>
           <div class="quick-chips" id="pyrOddQuickBtns">
@@ -481,9 +482,9 @@
             <button type="button" class="chip-btn" data-pyr-add="50">+50股</button>
             <button type="button" class="chip-btn" data-pyr-add="100">+100股</button>
             <button type="button" class="chip-btn" data-pyr-add="500">+500股</button>
-            <button type="button" class="chip-btn" data-pyr-budget="10000">買1萬</button>
-            <button type="button" class="chip-btn" data-pyr-budget="30000">買3萬</button>
-            <button type="button" class="chip-btn" data-pyr-action="clear">歸零</button>
+            <button type="button" class="chip-btn chip-btn-budget" data-pyr-budget="10000">買1萬</button>
+            <button type="button" class="chip-btn chip-btn-budget" data-pyr-budget="30000">買3萬</button>
+            <button type="button" class="chip-btn chip-btn-clear" data-pyr-action="clear">歸零</button>
           </div>
         </div>
         <div class="form-group">
@@ -533,7 +534,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="figma-bg-shader.js"></script>
-  <script type="module" src="app.js"></script>
+  <script src="figma-bg-shader.js?v=20270101e"></script>
+  <script type="module" src="app.js?v=20270101e"></script>
 </body>
 </html>

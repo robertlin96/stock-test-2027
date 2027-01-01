@@ -1281,22 +1281,54 @@ body {
 }
 
 .chip-btn {
-  background: rgba(15, 27, 52, 0.75);
-  color: #cbd5e1;
-  border: 1px solid var(--border);
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(30, 58, 108, 0.72);
+  color: #e0f2fe;
+  border: 1px solid rgba(125, 211, 252, 0.34);
   border-radius: 8px;
-  padding: 4px 9px;
-  font-size: 0.77rem;
+  padding: 5px 10px;
+  font-size: 0.78rem;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: all 0.14s ease;
 }
 
 .chip-btn:hover {
-  border-color: var(--accent);
+  border-color: rgba(125, 211, 252, 0.75);
   color: #ffffff;
-  background: rgba(56, 189, 248, 0.2);
+  background: rgba(56, 189, 248, 0.32);
+}
+
+.chip-btn-budget {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fef3c7;
+}
+
+.chip-btn-budget:hover {
+  background: rgba(245, 158, 11, 0.34);
+  border-color: rgba(251, 191, 36, 0.8);
+  color: #ffffff;
+}
+
+.chip-btn-clear {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(251, 113, 133, 0.4);
+  color: #fecdd3;
+}
+
+.chip-btn-clear:hover {
+  background: rgba(244, 63, 94, 0.32);
+  border-color: rgba(251, 113, 133, 0.78);
+  color: #ffffff;
+}
+
+.budget-hint {
+  font-size: 0.77rem;
+  color: #93c5fd;
+  line-height: 1.4;
 }
 
 .budget-calc-row {
