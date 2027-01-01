@@ -899,6 +899,49 @@ import {
     $(`#${id}`).classList.add("hidden");
   }
 
+  function syncSharesToLotInputs(prefix, totalShares) {
+    const safe = Math.max(0, Math.floor(Number(totalShares || 0)));
+    const lots = Math.floor(safe / 1000);
+    const odd = safe % 1000;
+    const lotsEl = $(`#${prefix}Lots`);
+    const oddEl = $(`#${prefix}OddShares`);
+    const sharesEl = $(`#${prefix}Shares`);
+    const badgeEl = $(`#${prefix}LotTypeBadge`);
+    if (lotsEl) lotsEl.value = lots;
+    if (oddEl) oddEl.value = odd;
+    if (sharesEl) sharesEl.value = safe;
+    if (badgeEl) {
+      if (lots > 0 && odd > 0) badgeEl.textContent = `整股＋零股（${lots}張 ${odd}股）`;
+      else if (lots > 0) badgeEl.textContent = `整股（${lots}張）`;
+      else if (odd > 0) badgeEl.textContent = `零股（${odd}股）`;
+      else badgeEl.textContent = "請輸入股數";
+    }
+  }
+
+  function syncLotInputsToShares(prefix) {
+    const lots = Math.max(0, Math.floor(Number($(`#${prefix}Lots`)?.value || 0)));
+    const odd = Math.max(0, Math.floor(Number($(`#${prefix}OddShares`)?.value || 0)));
+    const total = lots * 1000 + odd;
+    syncSharesToLotInputs(prefix, total);
+    return total;
+  }
+
+  function calcBuyFee(cost, isOddLot) {
+    if (cost <= 0) return { standard: 0, discount28: 0 };
+    const raw = cost * 0.001425;
+    const minFee = isOddLot ? 1 : 20;
+    const standard = Math.max(minFee, Math.floor(raw));
+    const discount28 = Math.max(1, Math.floor(raw * 0.28));
+    return { standard, discount28 };
+  }
+
+  function calcSharesByBudget(budget, price) {
+    if (budget <= 0 || price <= 0) return 0;
+    // Include 0.1425% buy fee buffer so total cash does not exceed budget
+    const shares = Math.floor(budget / (price * 1.001425));
+    return Math.max(0, shares);
+  }
+
   function openAddPosModal(prefillCode, prefillPrice, prefillShares, prefillN) {
     const code = prefillCode || state.stocks[0]?.code;
     const stock = state.stockMap.get(code) || state.stocks[0];
@@ -911,7 +954,8 @@ import {
 
     $("#posEntryPrice").value = price;
     $("#posEntryN").value = nVal;
-    $("#posShares").value = shares;
+    syncSharesToLotInputs("pos", shares);
+    $("#posBudgetInput").value = "";
     $("#posEntryDate").value = todayStr();
     updateAddPosPreview();
     openModal("addPosModal");
@@ -919,16 +963,19 @@ import {
 
   function updateAddPosPreview() {
     const price = Number($("#posEntryPrice").value || 0);
-    const shares = Number($("#posShares").value || 0);
+    const shares = Math.max(0, Math.floor(Number($("#posShares").value || 0)));
     const nVal = Number($("#posEntryN").value || 0);
     const stop = Math.max(0.01, price - 2 * nVal);
     const nextAdd = price + 0.5 * nVal;
     const cost = price * shares;
+    const isOddOnly = shares > 0 && shares < 1000;
+    const fees = calcBuyFee(cost, isOddOnly);
+    const totalPay = cost + fees.standard;
     const maxLoss = (price - stop) * shares;
 
     $("#addPosPreview").innerHTML = `
-      <strong>🐢 建立後的海龜追蹤參數：</strong><br />
-      投入金額約 <strong>NT$ ${fmtInt(cost)}</strong>（${fmtLots(shares)}）<br />
+      <strong>🐢 建立後的海龜追蹤參數（${fmtLots(shares)}，共 ${fmtInt(shares)} 股）：</strong><br />
+      買進股款 <strong>NT$ ${fmtInt(cost)}</strong> ＋ 預估手續費約 NT$ ${fmtInt(fees.standard)}（電子28折約 NT$ ${fmtInt(fees.discount28)}）＝ 合計約 <strong>NT$ ${fmtInt(totalPay)}</strong><br />
       🔴 <strong>2N 咬小虧停損線</strong>：<code>${fmtPrice(stop)}</code>（若觸發約虧 NT$ ${fmtInt(maxLoss)}）<br />
       🟢 <strong>第 2 倉加倉觸發價</strong>：<code>${fmtPrice(nextAdd)}</code>（+0.5N）
     `;
@@ -941,7 +988,8 @@ import {
 
     $("#pyrPosId").value = pos.id;
     $("#pyrPrice").value = ev.currentPrice;
-    $("#pyrShares").value = ev.latestTranche.shares || calcRecommendedShares(ev.entryN, ev.currentPrice);
+    const initShares = ev.latestTranche.shares || calcRecommendedShares(ev.entryN, ev.currentPrice);
+    syncSharesToLotInputs("pyr", initShares);
     $("#pyrDate").value = todayStr();
 
     $("#pyrContextBox").innerHTML = `
@@ -957,15 +1005,17 @@ import {
     if (!pos) return;
     const ev = evaluatePosition(pos);
     const newPrice = Number($("#pyrPrice").value || 0);
-    const newShares = Number($("#pyrShares").value || 0);
+    const newShares = Math.max(0, Math.floor(Number($("#pyrShares").value || 0)));
     const newStop = Math.max(ev.hardStop, Math.max(0.01, newPrice - 2 * ev.entryN));
     const nextAdd = newPrice + 0.5 * ev.entryN;
     const totalShares = ev.totalShares + newShares;
-    const newAvg = (ev.totalCost + newPrice * newShares) / Math.max(totalShares, 1);
+    const addCost = newPrice * newShares;
+    const fees = calcBuyFee(addCost, newShares > 0 && newShares < 1000);
+    const newAvg = (ev.totalCost + addCost) / Math.max(totalShares, 1);
 
     $("#pyrNewStopPreview").innerHTML = `
-      <strong>⬆️ 加倉後自動更新規則：</strong><br />
-      累計持股：<strong>${fmtInt(totalShares)} 股</strong>（均價 ${fmtPrice(newAvg)}）<br />
+      <strong>⬆️ 本次加倉 ${fmtLots(newShares)}（股款 NT$ ${fmtInt(addCost)}，手續費約 NT$ ${fmtInt(fees.standard)}）：</strong><br />
+      累計持股：<strong>${fmtLots(totalShares)}（${fmtInt(totalShares)} 股）</strong>｜新均價 ${fmtPrice(newAvg)}<br />
       🔴 <strong>全倉新停損線上移至</strong>：<strong style="color:var(--stop)">${fmtPrice(newStop)}</strong>（原 ${fmtPrice(ev.hardStop)}）<br />
       🟢 下一次加倉觸發價：${fmtPrice(nextAdd)}
     `;
@@ -1242,16 +1292,78 @@ import {
       if (!s) return;
       $("#posEntryPrice").value = s.close;
       $("#posEntryN").value = s.n;
-      $("#posShares").value = calcRecommendedShares(s.n, s.close);
+      syncSharesToLotInputs("pos", calcRecommendedShares(s.n, s.close));
       updateAddPosPreview();
     });
     $("#autoSizePosBtn").addEventListener("click", () => {
       const price = Number($("#posEntryPrice").value || 1);
       const nVal = Number($("#posEntryN").value || 1);
-      $("#posShares").value = calcRecommendedShares(nVal, price);
+      syncSharesToLotInputs("pos", calcRecommendedShares(nVal, price));
       updateAddPosPreview();
     });
-    ["#posEntryPrice", "#posShares", "#posEntryN"].forEach((id) => {
+    $("#posShares").addEventListener("input", () => {
+      const raw = Math.max(0, Math.floor(Number($("#posShares").value || 0)));
+      const lots = Math.floor(raw / 1000);
+      const odd = raw % 1000;
+      $("#posLots").value = lots;
+      $("#posOddShares").value = odd;
+      const badgeEl = $("#posLotTypeBadge");
+      if (badgeEl) {
+        if (lots > 0 && odd > 0) badgeEl.textContent = `整股＋零股（${lots}張 ${odd}股）`;
+        else if (lots > 0) badgeEl.textContent = `整股（${lots}張）`;
+        else if (odd > 0) badgeEl.textContent = `零股（${odd}股）`;
+        else badgeEl.textContent = "請輸入股數";
+      }
+      updateAddPosPreview();
+    });
+    ["#posLots", "#posOddShares"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        syncLotInputsToShares("pos");
+        updateAddPosPreview();
+      });
+    });
+    $("#posOddQuickBtns").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const action = btn.dataset.oddAction;
+      const addVal = Number(btn.dataset.oddAdd || 0);
+      if (action === "clear") {
+        syncSharesToLotInputs("pos", 0);
+      } else if (action === "zeroLots") {
+        const curOdd = Math.max(0, Math.floor(Number($("#posOddShares").value || 0)));
+        syncSharesToLotInputs("pos", curOdd > 0 ? curOdd : 100);
+      } else if (addVal > 0) {
+        const cur = Math.max(0, Math.floor(Number($("#posShares").value || 0)));
+        syncSharesToLotInputs("pos", cur + addVal);
+      }
+      updateAddPosPreview();
+    });
+    const applyPosBudget = (budgetVal) => {
+      const price = Number($("#posEntryPrice").value || 0);
+      const budget = Number(budgetVal || $("#posBudgetInput").value || 0);
+      if (budget <= 0 || price <= 0) return;
+      $("#posBudgetInput").value = budget;
+      const shares = calcSharesByBudget(budget, price);
+      if (shares <= 0) {
+        showToast(`預算 NT$ ${fmtInt(budget)} 不足以購買 1 股（現價 ${fmtPrice(price)}）。`, "error");
+        return;
+      }
+      syncSharesToLotInputs("pos", shares);
+      updateAddPosPreview();
+    };
+    $("#posCalcBudgetBtn").addEventListener("click", () => applyPosBudget());
+    $("#posBudgetInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyPosBudget();
+      }
+    });
+    $("#posBudgetQuickBtns").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-budget]");
+      if (!btn) return;
+      applyPosBudget(Number(btn.dataset.budget));
+    });
+    ["#posEntryPrice", "#posEntryN"].forEach((id) => {
       $(id).addEventListener("input", updateAddPosPreview);
     });
     $("#addPosForm").addEventListener("submit", (e) => {
@@ -1259,7 +1371,11 @@ import {
       const code = $("#posStockSelect").value;
       const stock = state.stockMap.get(code);
       const price = Number($("#posEntryPrice").value);
-      const shares = Number($("#posShares").value);
+      const shares = Math.floor(Number($("#posShares").value));
+      if (!shares || shares < 1) {
+        showToast("請輸入至少 1 股（零股或整張）再儲存。", "error");
+        return;
+      }
       const entryN = Number($("#posEntryN").value);
       const date = $("#posEntryDate").value;
       const system = $("#posSystem").value;
@@ -1283,15 +1399,53 @@ import {
     });
 
     // Pyramid Form
-    ["#pyrPrice", "#pyrShares"].forEach((id) => {
-      $(id).addEventListener("input", updatePyramidPreview);
+    $("#pyrPrice").addEventListener("input", updatePyramidPreview);
+    $("#pyrShares").addEventListener("input", () => {
+      const raw = Math.max(0, Math.floor(Number($("#pyrShares").value || 0)));
+      const lots = Math.floor(raw / 1000);
+      const odd = raw % 1000;
+      $("#pyrLots").value = lots;
+      $("#pyrOddShares").value = odd;
+      const badgeEl = $("#pyrLotTypeBadge");
+      if (badgeEl) {
+        if (lots > 0 && odd > 0) badgeEl.textContent = `整股＋零股（${lots}張 ${odd}股）`;
+        else if (lots > 0) badgeEl.textContent = `整股（${lots}張）`;
+        else if (odd > 0) badgeEl.textContent = `零股（${odd}股）`;
+        else badgeEl.textContent = "請輸入股數";
+      }
+      updatePyramidPreview();
+    });
+    ["#pyrLots", "#pyrOddShares"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        syncLotInputsToShares("pyr");
+        updatePyramidPreview();
+      });
+    });
+    $("#pyrOddQuickBtns").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.dataset.pyrAction === "clear") {
+        syncSharesToLotInputs("pyr", 0);
+      } else if (btn.dataset.pyrAdd) {
+        const cur = Math.max(0, Math.floor(Number($("#pyrShares").value || 0)));
+        syncSharesToLotInputs("pyr", cur + Number(btn.dataset.pyrAdd));
+      } else if (btn.dataset.pyrBudget) {
+        const price = Number($("#pyrPrice").value || 0);
+        const shares = calcSharesByBudget(Number(btn.dataset.pyrBudget), price);
+        if (shares > 0) syncSharesToLotInputs("pyr", shares);
+      }
+      updatePyramidPreview();
     });
     $("#pyramidForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const pos = state.positions.find((p) => p.id === $("#pyrPosId").value);
       if (!pos) return;
       const price = Number($("#pyrPrice").value);
-      const shares = Number($("#pyrShares").value);
+      const shares = Math.floor(Number($("#pyrShares").value));
+      if (!shares || shares < 1) {
+        showToast("請輸入至少 1 股加倉股數。", "error");
+        return;
+      }
       const date = $("#pyrDate").value;
 
       pos.tranches.push({ date, price, shares });

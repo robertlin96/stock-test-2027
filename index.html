@@ -357,10 +357,51 @@
             <input type="number" id="posEntryPrice" class="input" step="0.01" min="0.01" required />
           </div>
           <div class="form-group">
-            <label for="posShares">買進股數（1張=1000股）</label>
+            <label for="posShares">買進總股數（1張=1000股）</label>
             <div class="input-with-btn">
               <input type="number" id="posShares" class="input" step="1" min="1" required />
-              <button type="button" class="btn btn-ghost btn-sm" id="autoSizePosBtn" title="依總本金與單倉風險自動計算海龜建議股數">自動試算</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="autoSizePosBtn" title="依總本金與單倉風險自動計算海龜建議股數">海龜試算</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 整張 / 零股拆分與金額反算零股 -->
+        <div class="oddlot-box">
+          <div class="oddlot-header">
+            <span>🪙 零股／整張快速計算</span>
+            <span class="oddlot-badge" id="posLotTypeBadge">零股</span>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="posLots">整張（張）</label>
+              <input type="number" id="posLots" class="input input-sm" step="1" min="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="posOddShares">零股（1～999股）</label>
+              <input type="number" id="posOddShares" class="input input-sm" step="1" min="0" max="999" value="0" />
+            </div>
+          </div>
+          <div class="quick-chips" id="posOddQuickBtns">
+            <button type="button" class="chip-btn" data-odd-action="zeroLots">純零股</button>
+            <button type="button" class="chip-btn" data-odd-add="10">+10股</button>
+            <button type="button" class="chip-btn" data-odd-add="50">+50股</button>
+            <button type="button" class="chip-btn" data-odd-add="100">+100股</button>
+            <button type="button" class="chip-btn" data-odd-add="200">+200股</button>
+            <button type="button" class="chip-btn" data-odd-add="500">+500股</button>
+            <button type="button" class="chip-btn" data-odd-action="clear">歸零</button>
+          </div>
+          <div class="budget-calc-row">
+            <label for="posBudgetInput">💰 用預算反算可買零股（NT$）</label>
+            <div class="input-with-btn">
+              <input type="number" id="posBudgetInput" class="input input-sm" placeholder="例如輸入 10000" min="100" step="1000" />
+              <button type="button" class="btn btn-primary btn-sm" id="posCalcBudgetBtn">換算零股</button>
+            </div>
+            <div class="quick-chips" id="posBudgetQuickBtns">
+              <button type="button" class="chip-btn" data-budget="5000">5千</button>
+              <button type="button" class="chip-btn" data-budget="10000">1萬</button>
+              <button type="button" class="chip-btn" data-budget="30000">3萬</button>
+              <button type="button" class="chip-btn" data-budget="50000">5萬</button>
+              <button type="button" class="chip-btn" data-budget="100000">10萬</button>
             </div>
           </div>
         </div>
@@ -416,8 +457,33 @@
             <input type="number" id="pyrPrice" class="input" step="0.01" min="0.01" required />
           </div>
           <div class="form-group">
-            <label for="pyrShares">本次加倉股數</label>
+            <label for="pyrShares">本次加倉總股數</label>
             <input type="number" id="pyrShares" class="input" step="1" min="1" required />
+          </div>
+        </div>
+        <div class="oddlot-box">
+          <div class="oddlot-header">
+            <span>🪙 加倉零股／整張換算</span>
+            <span class="oddlot-badge" id="pyrLotTypeBadge">零股</span>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="pyrLots">整張（張）</label>
+              <input type="number" id="pyrLots" class="input input-sm" step="1" min="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="pyrOddShares">零股（1～999股）</label>
+              <input type="number" id="pyrOddShares" class="input input-sm" step="1" min="0" max="999" value="0" />
+            </div>
+          </div>
+          <div class="quick-chips" id="pyrOddQuickBtns">
+            <button type="button" class="chip-btn" data-pyr-add="10">+10股</button>
+            <button type="button" class="chip-btn" data-pyr-add="50">+50股</button>
+            <button type="button" class="chip-btn" data-pyr-add="100">+100股</button>
+            <button type="button" class="chip-btn" data-pyr-add="500">+500股</button>
+            <button type="button" class="chip-btn" data-pyr-budget="10000">買1萬</button>
+            <button type="button" class="chip-btn" data-pyr-budget="30000">買3萬</button>
+            <button type="button" class="chip-btn" data-pyr-action="clear">歸零</button>
           </div>
         </div>
         <div class="form-group">
